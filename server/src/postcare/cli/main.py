@@ -12,6 +12,7 @@ import httpx
 import typer
 from sqlalchemy import select
 
+from postcare.cli.ml_cmd import ml_app
 from postcare.db.migrate import reset_schema
 from postcare.db.models import Bed
 from postcare.db.session import make_engine, make_session_factory
@@ -27,6 +28,7 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 app = typer.Typer(help="PostCare AI - công cụ dòng lệnh (prototype)", no_args_is_help=True)
+app.add_typer(ml_app, name="ml")
 
 DEFAULT_MODELS_MANIFEST = REPO_ROOT / "config" / "models.yaml"
 DEFAULT_MODELS_DIR = REPO_ROOT / "models"
