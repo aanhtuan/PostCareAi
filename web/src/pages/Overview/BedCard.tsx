@@ -125,7 +125,7 @@ export function BedCard({ bed }: { bed: OverviewBedOut }) {
 
         <Group justify="space-between" wrap="wrap" gap="xs">
           {showState ? (
-            <Group gap={8} wrap="nowrap">
+            <Group gap={8} wrap="wrap">
               <IconBellRinging
                 size={18}
                 stroke={1.75}

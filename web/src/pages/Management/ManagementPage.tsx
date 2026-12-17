@@ -157,8 +157,8 @@ export function ManagementPage() {
                   <UsageBadge active={b.is_active} />
                 </Table.Td>
                 {(canWrite || isAdmin) && (
-                  <Table.Td>
-                    <Group gap="xs" wrap="nowrap">
+                  <Table.Td className="pc-wrap" miw={300}>
+                    <Group gap="xs">
                       {canWrite &&
                         b.is_active &&
                         (b.active_session ? (

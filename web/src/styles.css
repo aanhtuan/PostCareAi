@@ -250,6 +250,22 @@ body {
 .pc-stat-strip > * + * {
   border-left: 1px solid var(--pc-border);
 }
+.pc-stat-tile {
+  width: 44px;
+  height: 44px;
+}
+.mantine-Badge-root {
+  flex-shrink: 0;
+}
+@media (max-width: 36em) {
+  .pc-stat-strip > * {
+    padding: 12px 14px;
+  }
+  .pc-stat-tile {
+    width: 34px;
+    height: 34px;
+  }
+}
 @media (max-width: 62em) {
   .pc-stat-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));

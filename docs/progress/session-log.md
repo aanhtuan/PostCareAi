@@ -2,6 +2,20 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 – Claude Code (Opus) – F39 làm lại giao diện web
+
+- **Đã làm:**
+  - Kế hoạch thiết kế được người dùng duyệt (màu teal y tế #0B7285 + 4 màu trạng thái, font Be Vietnam Pro, icon Tabler, hiệu ứng 150–200 ms). Spec [F39](../03-features/F39-ui-redesign.md); thêm `@tabler/icons-react` và `@fontsource/be-vietnam-pro` (lý do ở spec và `tech-stack.md`).
+  - Theme + token (`web/src/theme.ts`, `styles.css`), component dùng chung (`tone.ts`, `ToneBadge`, `EmptyState`, `PageHeader`, `StatStrip`).
+  - AppLayout mới: sidebar icon thu gọn được, header có ca trực, trạng thái cập nhật trực tiếp, người dùng.
+  - Tổng quan: dải số liệu, thẻ giường có icon tư thế, xếp theo mức cần chú ý. Cảnh báo: nhóm theo trạng thái, ưu tiên cao trước trong nhóm.
+  - Làm lại Theo dõi trực tiếp, Lịch sử, Bàn giao ca, Quản lý giường, Người dùng, Cấu hình camera, Người nhà, Đăng nhập. Không đổi API, route, logic cảnh báo.
+  - Hướng dẫn giao diện thêm vào `coding-standards.md` §3.
+- **Kiểm tra:** `make check` xanh (format, lint, typecheck, lint-imports, check-api-types, 1377 test backend, 35 file / 276 test web, build). Ảnh trước/sau desktop 1440 và mobile 375 chụp bằng browser pane (để ngoài repo, trong thư mục ghi chú của phiên).
+- **Đang dở:** Review F39 (nên dùng phiên khác). Chưa chụp trang Người nhà bằng tài khoản người nhà.
+- **Bước tiếp theo:** `git switch feat/F39-ui-redesign` → review theo `docs/ai/workflows/review.md` → mở PR vào `main`.
+- **Blocker:** Không.
+
 ## 2026-11-21 – Claude Code (Opus) – Sửa face báo "Không thấy khuôn mặt" khi ngồi sát webcam
 
 - **Đã làm:**

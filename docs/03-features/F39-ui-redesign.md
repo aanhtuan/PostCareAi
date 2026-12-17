@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | F39 |
-| Trạng thái | In progress |
+| Trạng thái | In review |
 | Ưu tiên | Sau MVP |
 | Milestone | Sau MVP |
 | Ước lượng | 2–3 phiên |
@@ -52,10 +52,10 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 
 ## 5. Acceptance criteria
 
-- [ ] **AC1.** Mọi trang dùng theme/token chung, có icon, trạng thái rỗng/lỗi có icon + câu hướng dẫn. — *Kiểm chứng:* ảnh chụp desktop + mobile.
-- [ ] **AC2.** Tổng quan có dải số liệu và thẻ giường xếp theo R5. — *Kiểm chứng:* test `OverviewPage.test.tsx`.
-- [ ] **AC3.** Cảnh báo xếp theo R6. — *Kiểm chứng:* test `AlertsPage.test.tsx`.
-- [ ] **AC4.** Hiệu ứng tắt khi `prefers-reduced-motion`; focus ring hiện khi dùng bàn phím. — *Kiểm chứng:* `styles.css` + kiểm tra thủ công.
+- [x] **AC1.** Mọi trang dùng theme/token chung, có icon, trạng thái rỗng/lỗi có icon + câu hướng dẫn. — *Kiểm chứng:* ảnh chụp desktop 1440 và mobile 375 (ghi chú bàn giao).
+- [x] **AC2.** Tổng quan có dải số liệu và thẻ giường xếp theo R5. — *Kiểm chứng:* test `bedCardStatus.test.ts` (`sortBedsByAttention`, `bedCardTone`), `OverviewPage.test.tsx`.
+- [x] **AC3.** Cảnh báo xếp theo R6. — *Kiểm chứng:* test `sortAlerts.test.ts`, `AlertsPage.test.tsx` (ưu tiên cao trước trong cùng nhóm).
+- [x] **AC4.** Hiệu ứng tắt khi `prefers-reduced-motion`; focus ring hiện khi dùng bàn phím. — *Kiểm chứng:* `styles.css` (khối `prefers-reduced-motion`, `:focus-visible`).
 - [ ] **AC5.** `make check` xanh, test hành vi cũ vẫn qua. — *Kiểm chứng:* `make check`.
 
 ## 6. Kế hoạch test
@@ -85,6 +85,14 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 7. Chụp ảnh desktop + mobile từng trang, `make check`, cập nhật tiến độ.
 
 ## 10. Ghi chú bàn giao
+
+- 2026-12-17: làm lại toàn bộ giao diện trên nhánh `feat/F39-ui-redesign`.
+  - Token: `web/src/theme.ts` (palette `brand` shade 7 = #0B7285, font Be Vietnam Pro, bo góc 6/10/12, bóng 3 bậc) và biến `--pc-*` trong `web/src/styles.css`.
+  - Component dùng chung: `components/tone.ts` (màu + icon theo trạng thái), `ToneBadge`, `EmptyState`/`ErrorState`/`LoadingState`, `PageHeader`/`SectionTitle`, `StatStrip`.
+  - AppLayout: sidebar icon + nhãn, thu gọn còn 72px (lưu `localStorage` khóa `postcare.navCollapsed`), header có khu vực (khi chỉ có một), ca trực hiện tại, trạng thái cập nhật trực tiếp, người dùng, nút đăng xuất dạng icon.
+  - Cảnh báo mới: thẻ giường nhấn mạnh một lần khi số cảnh báo chờ tăng so với lúc mở trang; thẻ cảnh báo nhấn mạnh một lần khi đến sau lúc tải danh sách.
+  - Test đổi selector: `AlertsPage.test.tsx` (viền đỏ kiểm bằng `data-highlight`), `ManagementPage.test.tsx` (tên camera và trạng thái camera nằm ở hai dòng).
+  - Trang Người nhà chỉ chụp được khi đăng nhập tài khoản người nhà; đã kiểm qua test, chưa chụp ảnh.
 
 ## 11. Definition of Done
 
