@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { bedCardStatus, type BedCardInput } from './bedCardStatus';
+import {
+  bedCardStatus,
+  bedCardTone,
+  sortBedsByAttention,
+  type BedCardInput,
+  type BedCardStatus,
+} from './bedCardStatus';
 
 const base: BedCardInput = {
   hasSession: true,
@@ -65,5 +71,60 @@ describe('bedCardStatus (A12)', () => {
 
   it('pending alert still wins over camera offline', () => {
     expect(bedCardStatus({ ...base, cameraOffline: true, pendingCount: 1 })).toBe('NEW_ALERT');
+  });
+});
+
+// F39 R5: thứ tự thẻ giường theo mức cần chú ý.
+describe('sortBedsByAttention', () => {
+  type B = { code: string; status: BedCardStatus; max: 'HIGH' | 'MEDIUM' | null };
+  const rank = (b: B) => ({ status: b.status, maxPriority: b.max });
+
+  it('puts high-priority new alerts first, then by attention, then by code', () => {
+    const beds: B[] = [
+      { code: 'A01', status: 'MONITORING', max: null },
+      { code: 'A02', status: 'NOT_MONITORED', max: null },
+      { code: 'A03', status: 'NEW_ALERT', max: 'MEDIUM' },
+      { code: 'A04', status: 'NEEDS_CHECK', max: null },
+      { code: 'A05', status: 'NEW_ALERT', max: 'HIGH' },
+      { code: 'A06', status: 'PAUSED', max: null },
+      { code: 'A10', status: 'MONITORING', max: null },
+    ];
+    expect(sortBedsByAttention(beds, rank).map((b) => b.code)).toEqual([
+      'A05',
+      'A03',
+      'A04',
+      'A01',
+      'A10',
+      'A06',
+      'A02',
+    ]);
+  });
+
+  it('keeps code order when every bed has the same status and does not mutate input', () => {
+    const beds: B[] = [
+      { code: 'A10', status: 'MONITORING', max: null },
+      { code: 'A02', status: 'MONITORING', max: null },
+    ];
+    expect(sortBedsByAttention(beds, rank).map((b) => b.code)).toEqual(['A02', 'A10']);
+    expect(beds[0].code).toBe('A10');
+  });
+
+  it('a high max priority without a pending alert does not jump ahead', () => {
+    const beds: B[] = [
+      { code: 'A01', status: 'NEEDS_CHECK', max: null },
+      { code: 'A02', status: 'MONITORING', max: 'HIGH' },
+    ];
+    expect(sortBedsByAttention(beds, rank).map((b) => b.code)).toEqual(['A01', 'A02']);
+  });
+});
+
+describe('bedCardTone', () => {
+  it('maps status to a meaningful tone', () => {
+    expect(bedCardTone('NEW_ALERT', 'HIGH')).toBe('red');
+    expect(bedCardTone('NEW_ALERT', 'MEDIUM')).toBe('orange');
+    expect(bedCardTone('NEEDS_CHECK', null)).toBe('orange');
+    expect(bedCardTone('MONITORING', null)).toBe('green');
+    expect(bedCardTone('PAUSED', null)).toBe('gray');
+    expect(bedCardTone('NOT_MONITORED', null)).toBe('gray');
   });
 });

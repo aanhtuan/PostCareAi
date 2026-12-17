@@ -1,6 +1,15 @@
 // Nút thao tác cảnh báo đúng PDF §9.2 và ADR-0007. DOCTOR không thấy nút (F20 R7).
 import { Button, Group, Stack, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import {
+  IconCircleCheck,
+  IconEye,
+  IconHandStop,
+  IconShieldCheck,
+  IconThumbDown,
+  IconThumbUp,
+  type Icon,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { ApiError } from '../api/client';
@@ -9,10 +18,10 @@ import type { AlertOut, AlertOutcome } from '../api/types';
 import { useAuth } from '../auth/useAuth';
 import { vi } from '../i18n/vi';
 
-const OUTCOME_BUTTONS: { outcome: AlertOutcome; label: string; color: string }[] = [
-  { outcome: 'CONFIRMED', label: vi.alerts.confirmed, color: 'red' },
-  { outcome: 'FALSE_ALARM', label: vi.alerts.falseAlarm, color: 'gray' },
-  { outcome: 'PATIENT_SAFE', label: vi.alerts.patientSafe, color: 'teal' },
+const OUTCOME_BUTTONS: { outcome: AlertOutcome; label: string; color: string; icon: Icon }[] = [
+  { outcome: 'CONFIRMED', label: vi.alerts.confirmed, color: 'red', icon: IconThumbUp },
+  { outcome: 'FALSE_ALARM', label: vi.alerts.falseAlarm, color: 'gray', icon: IconThumbDown },
+  { outcome: 'PATIENT_SAFE', label: vi.alerts.patientSafe, color: 'green', icon: IconShieldCheck },
 ];
 
 type Props = {
@@ -40,7 +49,12 @@ export function AlertActions({ alert, onDetail, compact = false }: Props) {
     });
 
   const detail = onDetail ? (
-    <Button size="xs" variant="default" onClick={onDetail}>
+    <Button
+      size="xs"
+      variant="default"
+      leftSection={<IconEye size={16} stroke={1.75} />}
+      onClick={onDetail}
+    >
       {vi.alerts.detail}
     </Button>
   ) : null;
@@ -53,7 +67,7 @@ export function AlertActions({ alert, onDetail, compact = false }: Props) {
       <Group gap="xs">
         <Button
           size="xs"
-          color="red"
+          leftSection={<IconHandStop size={16} stroke={1.75} />}
           loading={mutation.isPending}
           onClick={() => run({ kind: 'acknowledge' })}
         >
@@ -72,7 +86,8 @@ export function AlertActions({ alert, onDetail, compact = false }: Props) {
             key={b.outcome}
             size="xs"
             color={b.color}
-            variant={alert.outcome === b.outcome ? 'filled' : 'outline'}
+            variant={alert.outcome === b.outcome ? 'light' : 'default'}
+            leftSection={<b.icon size={16} stroke={1.75} />}
             aria-pressed={alert.outcome === b.outcome}
             disabled={mutation.isPending}
             onClick={() => run({ kind: 'outcome', outcome: b.outcome, note })}
@@ -82,7 +97,8 @@ export function AlertActions({ alert, onDetail, compact = false }: Props) {
         ))}
         <Button
           size="xs"
-          color="green"
+          color="green.8"
+          leftSection={<IconCircleCheck size={16} stroke={1.75} />}
           loading={mutation.isPending}
           onClick={() => run({ kind: 'resolve', note })}
         >

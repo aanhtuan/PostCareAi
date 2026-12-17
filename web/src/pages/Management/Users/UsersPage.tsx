@@ -1,6 +1,6 @@
 // Quản lý người dùng (F35), chỉ ADMIN. Route bọc RequireRole trong App.tsx.
 import {
-  Badge,
+  Avatar,
   Button,
   Card,
   Group,
@@ -10,14 +10,25 @@ import {
   Switch,
   Table,
   Text,
-  Title,
 } from '@mantine/core';
+import {
+  IconFilter,
+  IconKey,
+  IconLock,
+  IconLockOpen,
+  IconPencil,
+  IconUserPlus,
+  IconUsers,
+} from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 
 import { USER_ROLES, type UserOut, type UserRole } from '../../../api/types';
 import { useSetUserLocked, useUsers } from '../../../api/users';
 import { useAuth } from '../../../auth/useAuth';
+import { ToneBadge } from '../../../components/Badges';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
+import { PageHeader } from '../../../components/PageHeader';
 import { vi } from '../../../i18n/vi';
 import { showUserError } from './errors';
 import { ResetPasswordDialog } from './ResetPasswordDialog';
@@ -61,26 +72,30 @@ export function UsersPage() {
   const items = users.data?.items ?? [];
 
   return (
-    <Stack>
-      <Group justify="space-between">
-        <Title order={2}>{vi.users.title}</Title>
-        <Button
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
-        >
-          {vi.users.add}
-        </Button>
-      </Group>
-      <Group>
+    <Stack gap="lg">
+      <PageHeader
+        title={vi.users.title}
+        actions={
+          <Button
+            leftSection={<IconUserPlus size={18} stroke={1.75} />}
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+          >
+            {vi.users.add}
+          </Button>
+        }
+      />
+      <Group gap="lg">
         <Select
           aria-label={vi.users.role}
           data={roleFilterOptions}
           value={role}
           onChange={(v) => setRole(v ?? ALL)}
           allowDeselect={false}
-          w={200}
+          leftSection={<IconFilter size={16} stroke={1.75} />}
+          w={220}
         />
         <Switch
           label={vi.users.showLocked}
@@ -88,72 +103,100 @@ export function UsersPage() {
           onChange={(e) => setShowLocked(e.currentTarget.checked)}
         />
       </Group>
-      <Card withBorder>
-        {users.isError && <Text c="red">{vi.common.loadError}</Text>}
-        <Table striped>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{vi.users.username}</Table.Th>
-              <Table.Th>{vi.users.fullName}</Table.Th>
-              <Table.Th>{vi.users.role}</Table.Th>
-              <Table.Th>{vi.users.statusLabel}</Table.Th>
-              <Table.Th>{vi.users.actions}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.length === 0 && !users.isLoading && (
+      <Card padding={0} className="pc-section">
+        {users.isError && <ErrorState message={vi.common.loadError} />}
+        <Table.ScrollContainer minWidth={720}>
+          <Table>
+            <Table.Thead>
               <Table.Tr>
-                <Table.Td colSpan={5}>
-                  <Text c="dimmed">{vi.users.empty}</Text>
-                </Table.Td>
+                <Table.Th>{vi.users.username}</Table.Th>
+                <Table.Th>{vi.users.fullName}</Table.Th>
+                <Table.Th>{vi.users.role}</Table.Th>
+                <Table.Th>{vi.users.statusLabel}</Table.Th>
+                <Table.Th>{vi.users.actions}</Table.Th>
               </Table.Tr>
-            )}
-            {items.map((u) => (
-              <Table.Tr key={u.id}>
-                <Table.Td ff="monospace">{u.username}</Table.Td>
-                <Table.Td>{u.full_name}</Table.Td>
-                <Table.Td>{vi.role[u.role]}</Table.Td>
-                <Table.Td>
-                  <Badge color={u.is_active ? 'teal' : 'gray'} variant="light">
-                    {u.is_active ? vi.users.status.active : vi.users.status.locked}
-                  </Badge>
-                </Table.Td>
-                <Table.Td>
-                  <Group gap="xs">
-                    <Button
-                      size="xs"
-                      variant="default"
-                      onClick={() => {
-                        setEditing(u);
-                        setFormOpen(true);
-                      }}
+            </Table.Thead>
+            <Table.Tbody>
+              {items.length === 0 && !users.isLoading && (
+                <Table.Tr>
+                  <Table.Td colSpan={5}>
+                    <EmptyState icon={IconUsers} message={vi.users.empty} />
+                  </Table.Td>
+                </Table.Tr>
+              )}
+              {items.map((u) => (
+                <Table.Tr key={u.id}>
+                  <Table.Td c="dimmed">{u.username}</Table.Td>
+                  <Table.Td>
+                    <Group gap="sm" wrap="nowrap">
+                      <Avatar size={30} radius="xl" color="brand">
+                        {(u.full_name.trim().split(/\s+/).at(-1)?.[0] ?? '').toLocaleUpperCase(
+                          'vi',
+                        )}
+                      </Avatar>
+                      <Text size="sm" fw={500}>
+                        {u.full_name}
+                      </Text>
+                    </Group>
+                  </Table.Td>
+                  <Table.Td>{vi.role[u.role]}</Table.Td>
+                  <Table.Td>
+                    <ToneBadge
+                      tone={u.is_active ? 'green' : 'gray'}
+                      icon={u.is_active ? undefined : IconLock}
                     >
-                      {vi.users.edit}
-                    </Button>
-                    <Button size="xs" variant="default" onClick={() => setResetFor(u)}>
-                      {vi.users.resetPassword}
-                    </Button>
-                    {u.is_active ? (
+                      {u.is_active ? vi.users.status.active : vi.users.status.locked}
+                    </ToneBadge>
+                  </Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
                       <Button
                         size="xs"
-                        color="red"
-                        variant="light"
-                        disabled={u.id === me?.id}
-                        onClick={() => setLockFor(u)}
+                        variant="default"
+                        leftSection={<IconPencil size={16} stroke={1.75} />}
+                        onClick={() => {
+                          setEditing(u);
+                          setFormOpen(true);
+                        }}
                       >
-                        {vi.users.lock}
+                        {vi.users.edit}
                       </Button>
-                    ) : (
-                      <Button size="xs" variant="light" onClick={() => toggle(u, false)}>
-                        {vi.users.unlock}
+                      <Button
+                        size="xs"
+                        variant="default"
+                        leftSection={<IconKey size={16} stroke={1.75} />}
+                        onClick={() => setResetFor(u)}
+                      >
+                        {vi.users.resetPassword}
                       </Button>
-                    )}
-                  </Group>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+                      {u.is_active ? (
+                        <Button
+                          size="xs"
+                          variant="default"
+                          className="pc-danger-hover"
+                          leftSection={<IconLock size={16} stroke={1.75} />}
+                          disabled={u.id === me?.id}
+                          onClick={() => setLockFor(u)}
+                        >
+                          {vi.users.lock}
+                        </Button>
+                      ) : (
+                        <Button
+                          size="xs"
+                          variant="light"
+                          leftSection={<IconLockOpen size={16} stroke={1.75} />}
+                          onClick={() => toggle(u, false)}
+                        >
+                          {vi.users.unlock}
+                        </Button>
+                      )}
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       </Card>
 
       <UserForm opened={formOpen} user={editing} onClose={() => setFormOpen(false)} />
@@ -171,7 +214,8 @@ export function UsersPage() {
               {vi.common.cancel}
             </Button>
             <Button
-              color="red"
+              color="red.9"
+              leftSection={<IconLock size={16} stroke={1.75} />}
               loading={setLocked.isPending}
               onClick={() => lockFor && toggle(lockFor, true, () => setLockFor(null))}
             >

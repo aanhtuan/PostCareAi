@@ -1,10 +1,13 @@
-import { Anchor, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { Anchor, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { OVERVIEW_POLL_MS, useEvents } from '../../api/hooks';
 import { AlertDetailModal } from '../../components/AlertDetailModal';
 import { AlertStatusBadge, PriorityBadge } from '../../components/Badges';
+import { SectionTitle } from '../../components/PageHeader';
+import { EVENT_ICON, PRIORITY_TONE } from '../../components/tone';
 import { vi } from '../../i18n/vi';
 import { formatDateTime, formatTime } from '../../utils/time';
 
@@ -18,23 +21,26 @@ export function LiveJournal({ bedId, sessionId }: { bedId: number; sessionId?: n
 
   return (
     <>
-      <Stack gap="xs">
-        <Group justify="space-between" gap="xs">
-          <Title order={3} size="h4">
-            {vi.live.recentJournal}
-          </Title>
-          <Anchor
-            size="sm"
-            component={Link}
-            to={`/timeline?bed=${bedId}${sessionId === undefined ? '' : `&session=${sessionId}`}`}
-          >
-            {vi.alerts.openTimeline}
-          </Anchor>
-        </Group>
+      <Stack gap={0}>
+        <SectionTitle
+          icon={<IconHistory size={20} stroke={1.75} />}
+          right={
+            <Anchor
+              size="sm"
+              fw={500}
+              component={Link}
+              to={`/timeline?bed=${bedId}${sessionId === undefined ? '' : `&session=${sessionId}`}`}
+            >
+              {vi.alerts.openTimeline}
+            </Anchor>
+          }
+        >
+          {vi.live.recentJournal}
+        </SectionTitle>
         {items.length > 0 ? (
           <Stack
-            gap={6}
-            mah={300}
+            gap={8}
+            mah={320}
             style={{ overflowY: 'auto' }}
             aria-label={vi.live.recentJournal}
             tabIndex={0}
@@ -44,18 +50,30 @@ export function LiveJournal({ bedId, sessionId }: { bedId: number; sessionId?: n
               <Stack
                 key={event.id}
                 gap={0}
-                bd="1px solid var(--mantine-color-default-border)"
-                style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+                bd="1px solid var(--pc-border)"
+                style={{ borderRadius: 8 }}
               >
                 <UnstyledButton
                   p="sm"
+                  className="pc-row-button"
                   aria-expanded={event.alert_id === null ? expanded === event.id : undefined}
                   onClick={() => {
                     if (event.alert_id !== null) setAlertId(event.alert_id);
                     else setExpanded((id) => (id === event.id ? null : event.id));
                   }}
                 >
-                  <Group gap="xs" wrap="nowrap" align="flex-start">
+                  <Group gap="sm" wrap="nowrap" align="flex-start">
+                    <span
+                      className="pc-tile"
+                      data-tone={PRIORITY_TONE[event.priority]}
+                      style={{ width: 32, height: 32 }}
+                      aria-hidden
+                    >
+                      {(() => {
+                        const Ico = EVENT_ICON[event.code];
+                        return <Ico size={18} stroke={1.75} />;
+                      })()}
+                    </span>
                     <Text
                       component="time"
                       dateTime={event.occurred_at}
@@ -90,7 +108,7 @@ export function LiveJournal({ bedId, sessionId }: { bedId: number; sessionId?: n
             ))}
           </Stack>
         ) : (
-          <Text c="dimmed" size="sm">
+          <Text c="dimmed" size="sm" py="sm">
             {events.isError
               ? vi.common.loadError
               : events.isPending

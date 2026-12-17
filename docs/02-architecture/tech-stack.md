@@ -45,6 +45,8 @@ Phiên bản chính xác được **khóa ở F00** bằng `server/uv.lock` và 
 | Ngôn ngữ | TypeScript | 5.x | 5.9.3 | Type an toàn, AI viết đúng hơn | JS |
 | Build | Vite | bản ổn định mới nhất | 8.3.4 | Nhanh, cấu hình ít | Next.js (không cần SSR), CRA (đã ngừng) |
 | UI kit | Mantine (+ @mantine/notifications) | 8.x | 8.3.18 | Nhiều component sẵn, ít phải viết CSS | MUI, shadcn/ui + Tailwind |
+| Icon | @tabler/icons-react | 3.x | 3.59.0 | Bộ icon MIT, tree-shake theo icon, stroke chỉnh được, có icon giường/camera. Thêm ở F39 | Phosphor, lucide-react |
+| Font | @fontsource/be-vietnam-pro | 5.x | 5.3.1 | Font OFL thiết kế cho tiếng Việt, tự host nên chạy offline trong LAN demo. Thêm ở F39 | Google Fonts (cần internet), font hệ thống |
 | Server state | TanStack Query | 5.x | 5.104.2 | Cache, refetch, invalidation khi có WS | SWR, Redux |
 | Routing | React Router | 7.x (declarative mode) | 7.18.4 | Chuẩn | TanStack Router |
 | Type API | openapi-typescript | 7.x | 7.13.0 | Sinh type TS từ OpenAPI của FastAPI (`make gen-api-types`) | viết tay |

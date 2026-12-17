@@ -1,6 +1,7 @@
 // Mục "Ca trực" trong Quản lý (F37 R13): tên, giờ bắt đầu, giờ kết thúc (ghi "qua nửa đêm"
 // nếu vắt ngày), trạng thái; ADMIN thêm/sửa/xóa mềm/khôi phục. Chồng giờ → 409, hiện `message`.
 import { Table, Text } from '@mantine/core';
+import { IconClockHour4 } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { useShifts } from '../../api/hooks';
@@ -27,8 +28,13 @@ export function ShiftsTab({ isAdmin, showDeleted }: Props) {
   const [toDelete, setToDelete] = useState<DeleteTarget | null>(null);
 
   return (
-    <Section title={vi.shift.title} canAdd={isAdmin} onAdd={() => setForm({ item: null })}>
-      <Table striped>
+    <Section
+      title={vi.shift.title}
+      icon={<IconClockHour4 size={20} stroke={1.75} />}
+      canAdd={isAdmin}
+      onAdd={() => setForm({ item: null })}
+    >
+      <Table>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{vi.shift.name}</Table.Th>

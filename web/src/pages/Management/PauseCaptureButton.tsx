@@ -1,6 +1,7 @@
 // "Tạm dừng thu hình" / "Tiếp tục thu hình" theo phiên (F04 R19–R22; F36 R21).
 import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { IconPlayerPause } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { useCaptureToggle } from '../../api/hooks';
@@ -47,7 +48,13 @@ export function PauseCaptureButton({ session }: { session: SessionOut }) {
   }
   return (
     <>
-      <Button size="xs" variant="light" color="orange" onClick={() => setOpen(true)}>
+      <Button
+        size="xs"
+        variant="light"
+        color="orange"
+        leftSection={<IconPlayerPause size={16} stroke={1.75} />}
+        onClick={() => setOpen(true)}
+      >
         {vi.capture.pause}
       </Button>
       <Modal opened={open} onClose={close} title={vi.capture.pause}>

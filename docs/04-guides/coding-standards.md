@@ -64,6 +64,7 @@ web/src/
 - Dữ liệu server chỉ lấy qua TanStack Query. WebSocket chỉ làm mới cache (invalidate hoặc setQueryData), không giữ state riêng song song.
 - Không hiển thị mã nội bộ (`BED_EXIT`…). Luôn ánh xạ qua `vi.ts`.
 - Thời gian hiển thị theo `Asia/Ho_Chi_Minh`, định dạng `HH:mm:ss` cho timeline (PDF §9.3).
+- Giao diện (F39): màu, font, bo góc, bóng nằm trong `web/src/theme.ts` và biến `--pc-*` trong `web/src/styles.css`; không viết mã màu rời trong component. Màu theo nghĩa (đỏ ưu tiên cao, cam cần chú ý, xanh lá ổn/đã xử lý, xám mất kết nối/không đủ dữ liệu, xanh bầu trời là màu chính) và icon theo trạng thái lấy từ `web/src/components/tone.ts`; badge màu dùng `ToneBadge`. Icon dùng `@tabler/icons-react`, stroke 1.75. Trạng thái rỗng/lỗi dùng `EmptyState`/`ErrorState`; tải cả trang dùng khung chờ trong `Skeletons.tsx`, tải một phần nhỏ dùng `LoadingState`. Thẻ có viền mềm dùng lớp `.pc-soft-edge`. Hiệu ứng tương tác 150–200 ms (chuyển trang 320 ms, hiện lần lượt 420 ms) trên màu, bóng, opacity, transform nhỏ và phải tắt được bằng `prefers-reduced-motion`.
 
 ## 4. Git
 
