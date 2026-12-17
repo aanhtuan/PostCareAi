@@ -23,6 +23,7 @@ from postcare.domain.dto import (
 from postcare.domain.errors import DomainError, validation_error
 from postcare.domain.notifications import Publisher, safe_publish
 from postcare.domain.sessions import session_at
+from postcare.domain.snapshots import FrameCapture, attach_snapshot
 from postcare.schemas.enums import AlertStatus, ObservationProfile, ObservationQuality, Priority
 from postcare.schemas.events import ALERT_PRIORITIES, EVENT_CATALOG, EventCode, default_priority
 
@@ -115,8 +116,18 @@ def publish_created(db: Session, publisher: Publisher, event: Event, alert: Aler
         safe_publish(publisher, "alert.created", AlertCreatedOut(alert=alert_out(alert), event=ev))
 
 
-def ingest_event(db: Session, data: EventIn, publisher: Publisher) -> tuple[EventIngestOut, bool]:
-    """Trả `(kết quả, created)`. Gửi lại cùng `event_uid` không tạo gì mới (F17 R9)."""
+def ingest_event(
+    db: Session,
+    data: EventIn,
+    publisher: Publisher,
+    *,
+    capture: FrameCapture | None = None,
+    snapshot_ttl_s: float = 3600.0,
+) -> tuple[EventIngestOut, bool]:
+    """Trả `(kết quả, created)`. Gửi lại cùng `event_uid` không tạo gì mới (F17 R9).
+
+    `capture`: lấy khung hiển thị còn mới của camera để gắn vào cảnh báo mới (F41 R1–R3).
+    """
     _check_uid(data.event_uid)  # trước truy vấn: cột uuid, chuỗi lạ làm DB báo lỗi
     existing = _existing(db, data.event_uid)
     if existing is not None:
@@ -147,6 +158,10 @@ def ingest_event(db: Session, data: EventIn, publisher: Publisher) -> tuple[Even
             explanation=data.explanation,
             config_hash=data.config_hash,
         )
+        if alert is not None and capture is not None:
+            frame = capture(camera)
+            if frame is not None:
+                attach_snapshot(db, alert, camera, frame, snapshot_ttl_s)
         if data.config_hash:
             camera.last_config_hash = data.config_hash
         db.commit()

@@ -48,6 +48,7 @@ flowchart LR
   F16 & F18 & F19 & F26-->F29
   F12 & F16 & F23-->F40
   F40-.->F29
+  F17 & F20 & F28-->F41
   F02-->F35
   F03-->F37
   F06 & F17-->F31
@@ -110,3 +111,4 @@ F10 và F13–F15 dùng dữ liệu tổng hợp, nên bắt đầu được tr�
 | F38 | Hồ sơ quan sát camera | Sau MVP | In progress |
 | F39 | Làm lại giao diện web | Sau MVP | In review |
 | F40 | Bộ phân loại chuyển động bất thường học từ điểm mốc (phải đóng băng model trước khi F29 chạy tập test) | Sau MVP | Done |
+| F41 | Ảnh chụp camera lúc cảnh báo (giữ 1 giờ, QA#40) | Sau MVP | In review |

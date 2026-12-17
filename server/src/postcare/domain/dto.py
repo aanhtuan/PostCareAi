@@ -21,6 +21,7 @@ from postcare.db.models import (
     ShiftDefinition,
     User,
 )
+from postcare.domain.snapshots import is_live
 from postcare.schemas.enums import (
     ActivityLevel,
     AlertOutcome,
@@ -629,6 +630,8 @@ class AlertOut(BaseModel):
     event: AlertEventRef
     bed: BedRef | None
     session: SessionRef | None
+    # F41 R5: ảnh khung hiển thị lúc cảnh báo còn hạn tới lúc này; null = không có / đã hết hạn.
+    snapshot_expires_at: datetime | None = None
 
 
 class AlertCreatedOut(BaseModel):
@@ -691,6 +694,7 @@ def alert_out(a: Alert) -> AlertOut:
         session=SessionRef(id=e.session.id, patient_code=e.session.patient.code)
         if e.session
         else None,
+        snapshot_expires_at=a.snapshot.expires_at if is_live(a.snapshot) else None,
     )
 
 

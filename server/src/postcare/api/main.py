@@ -32,6 +32,7 @@ from postcare.api.v1 import (
 from postcare.db.session import make_engine, make_session_factory
 from postcare.domain.cameras import mark_offline_cameras
 from postcare.domain.runtime import RuntimeStore
+from postcare.domain.snapshots import purge_expired
 from postcare.settings import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,25 @@ async def _watch_cameras(app: FastAPI) -> None:
             logger.exception("Lỗi khi kiểm tra trạng thái camera")
 
 
+async def _purge_snapshots(app: FastAPI) -> None:
+    """Định kỳ xóa ảnh cảnh báo đã hết hạn (F41 R4)."""
+    settings: Settings = app.state.settings
+
+    def _tick() -> None:
+        db = app.state.session_factory()
+        try:
+            purge_expired(db)
+        finally:
+            db.close()
+
+    while True:
+        try:
+            await asyncio.to_thread(_tick)
+        except Exception:
+            logger.exception("Lỗi khi xóa ảnh cảnh báo hết hạn")
+        await asyncio.sleep(settings.alert_snapshot_purge_interval_s)
+
+
 def create_app(settings: Settings | None = None, *, watch_cameras: bool = True) -> FastAPI:
     settings = settings or get_settings()
     install_access_log_redaction()  # `?token=` của MJPEG/WS không vào log uvicorn
@@ -72,9 +92,13 @@ def create_app(settings: Settings | None = None, *, watch_cameras: bool = True) 
         settings.ensure_secure_secrets()
         # Schema do Alembic tạo (`make db-upgrade`), API không tự tạo bảng (F01).
         app.state.hub.bind_loop(asyncio.get_running_loop())
-        task = asyncio.create_task(_watch_cameras(app)) if watch_cameras else None
+        tasks = (
+            [asyncio.create_task(_watch_cameras(app)), asyncio.create_task(_purge_snapshots(app))]
+            if watch_cameras
+            else []
+        )
         yield
-        if task:
+        for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task

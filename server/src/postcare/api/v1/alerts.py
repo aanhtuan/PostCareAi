@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import AwareDatetime
 from sqlalchemy.orm import Session
 
@@ -7,6 +7,7 @@ from postcare.db.models import User
 from postcare.domain import alerts as svc
 from postcare.domain.dto import AlertOut, OutcomeIn, Page, ResolveIn
 from postcare.domain.notifications import Publisher
+from postcare.domain.snapshots import snapshot_image
 from postcare.schemas.enums import AlertStatus, Priority
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
@@ -38,6 +39,21 @@ def list_alerts(
 @router.get("/{alert_id}", response_model=AlertOut, dependencies=[Depends(require_staff)])
 def get_alert(alert_id: int, db: Session = Depends(get_session)) -> AlertOut:
     return svc.get_alert(db, alert_id)
+
+
+@router.get(
+    "/{alert_id}/snapshot",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+    dependencies=[Depends(require_staff)],
+)
+def get_snapshot(alert_id: int, db: Session = Depends(get_session)) -> Response:
+    """Khung hiển thị lúc tạo cảnh báo (F41 R6); hết hạn hoặc không có → 404."""
+    return Response(
+        content=snapshot_image(db, alert_id),
+        media_type="image/jpeg",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/{alert_id}/acknowledge", response_model=AlertOut)

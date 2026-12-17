@@ -2567,6 +2567,50 @@
         }
       }
     },
+    "/api/v1/alerts/{alert_id}/snapshot": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Get Snapshot",
+        "description": "Khung hiển thị lúc tạo cảnh báo (F41 R6); hết hạn hoặc không có → 404.",
+        "operationId": "get_snapshot_api_v1_alerts__alert_id__snapshot_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/alerts/{alert_id}/acknowledge": {
       "post": {
         "tags": [
@@ -4092,6 +4136,18 @@
                 "type": "null"
               }
             ]
+          },
+          "snapshot_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Expires At"
           }
         },
         "type": "object",

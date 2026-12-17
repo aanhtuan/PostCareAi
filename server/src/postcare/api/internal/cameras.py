@@ -13,6 +13,8 @@ from postcare.api.deps import (
     require_worker,
 )
 from postcare.api.frame_buffer import LatestFrameStore
+from postcare.db.models import Camera
+from postcare.db.types import utcnow
 from postcare.domain import cameras as svc
 from postcare.domain.dto import (
     BedStateIn,
@@ -27,6 +29,7 @@ from postcare.domain.errors import DomainError, validation_error
 from postcare.domain.events import ingest_event
 from postcare.domain.notifications import Publisher
 from postcare.domain.runtime import RuntimeStore
+from postcare.domain.snapshots import CapturedFrame, FrameCapture
 from postcare.settings import Settings
 
 JPEG_MAGIC = b"\xff\xd8"  # SOI: mọi file JPEG bắt đầu bằng FF D8
@@ -61,14 +64,34 @@ def state(
     return svc.update_bed_state(db, camera_id, body, store, publisher)
 
 
+def display_frame_capture(frames: LatestFrameStore, stale_after_s: float) -> FrameCapture:
+    """Khung `display` còn mới (đã render theo chế độ hiển thị, F28), hoặc None (F41 R3)."""
+
+    def _capture(camera: Camera) -> CapturedFrame | None:
+        frame = frames.get(camera.id, view="display")
+        if frame is None or not frame.is_fresh(utcnow(), stale_after_s):
+            return None
+        return CapturedFrame(frame.data, frame.received_at)
+
+    return _capture
+
+
 @router.post("/events", response_model=EventIngestOut, status_code=201)
 def events(
     body: EventIn,
     response: Response,
     db: Session = Depends(get_session),
     publisher: Publisher = Depends(get_publisher),
+    frames: LatestFrameStore = Depends(get_frames),
+    settings: Settings = Depends(get_settings_dep),
 ) -> EventIngestOut:
-    out, created = ingest_event(db, body, publisher)
+    out, created = ingest_event(
+        db,
+        body,
+        publisher,
+        capture=display_frame_capture(frames, settings.stream_stale_frame_s),
+        snapshot_ttl_s=settings.alert_snapshot_ttl_s,
+    )
     if not created:
         response.status_code = 200
     return out

@@ -31,7 +31,7 @@
 - API vòng đời cảnh báo (→ F19). WebSocket gateway (→ F18).
 - Khối "Sự kiện cần chú ý" trên Tổng quan (→ F21). Timeline (→ F22).
 - Chuyển tiếp, thông báo di động (→ F32, F33, sau MVP).
-- Video hay ảnh minh chứng trong chi tiết cảnh báo *(QA#29: không lưu ảnh)*.
+- Video trong chi tiết cảnh báo *(QA#29)*. Ảnh khung lúc cảnh báo được thêm sau ở F41 (QA#40).
 
 ## 3. Yêu cầu chi tiết
 

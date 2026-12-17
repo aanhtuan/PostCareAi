@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     stream_poll_interval_s: float = 0.05
     # Kiểm tra lại người xem (khóa, đặt lại mật khẩu, đổi vai trò; F35) trong lúc stream (giả định).
     stream_revalidate_s: float = 5.0
+    # F41 (QA#40): ảnh khung hiển thị lúc cảnh báo giữ 1 giờ; chu kỳ xóa ảnh hết hạn.
+    alert_snapshot_ttl_s: float = 3600.0
+    alert_snapshot_purge_interval_s: float = 60.0
     # Worker (F06; A02, A03, ADR-0002): chu kỳ heartbeat, poll cấu hình, nhịp gửi khung, nén JPEG.
     worker_heartbeat_interval_s: float = 2.0
     worker_config_poll_s: float = 5.0

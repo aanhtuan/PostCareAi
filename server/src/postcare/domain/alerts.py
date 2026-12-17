@@ -35,6 +35,7 @@ def _load_options() -> list[Any]:
         selectinload(Alert.acknowledger),
         selectinload(Alert.outcome_user),
         selectinload(Alert.resolver),
+        selectinload(Alert.snapshot),  # F41: chỉ metadata, `image` nạp trễ
     ]
 
 

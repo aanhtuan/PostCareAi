@@ -67,7 +67,7 @@
 |---|---|---|---|
 | QA#27 | Dữ liệu test | Nhóm tự quay với người trưởng thành tự nguyện, có quyền sử dụng; ground truth theo thời gian; chia dev/test theo video (và theo người/phiên khi có thể) | HS §7.2, §8.1 |
 | QA#28 | Mức test phần mềm | Bắt buộc unit test cho engine, API test cho backend, component test cho UI quan trọng; 1 test E2E cho kịch bản demo chính | HS §8; PDF §13 |
-| QA#29 | Lưu ảnh/video | Không lưu ảnh hay video trong vận hành; API chỉ giữ khung mới nhất trong RAM. Video test chỉ lưu khi có quyền sử dụng, đặt ngoài git (`data/`) | HS §3, §6.3; PDF §10, §11 |
+| QA#29 | Lưu ảnh/video | Không lưu ảnh hay video trong vận hành; API chỉ giữ khung mới nhất trong RAM (ngoại lệ: ảnh lúc cảnh báo giữ 1 giờ, QA#40). Video test chỉ lưu khi có quyền sử dụng, đặt ngoài git (`data/`) | HS §3, §6.3; PDF §10, §11 |
 
 ## H. Khác
 
@@ -88,6 +88,7 @@ Các quyết định dưới đây có sau khi nhóm đề xuất mở rộng (�
 | QA#35 | Model pose | MediaPipe Pose là model chính. Chọn biến thể Lite / Full / Heavy bằng benchmark trên máy dev (CPU). MediaPipe Python trên Windows không có GPU, nên GPU delegate qua WSL2 là phương án tăng tốc. RTMPose (ONNX Runtime CUDA) chỉ là adapter dự phòng. Không dùng MoveNet | Yêu cầu người dùng (2026-11-17); PDF §6; HS §5.5; ADR-0003 |
 | QA#36 | Xóa danh mục | Chỉ xóa mềm (`is_active = false`), có khôi phục. Bản ghi đã xóa vẫn giữ lịch sử, timeline, audit. Quản lý gồm giường, bệnh nhân, camera (F03), tài khoản (F35, nay là MVP), khu vực và ca trực (F37), chuyển bệnh nhân giữa giường (F04) | Yêu cầu người dùng (2026-11-17) |
 | QA#37 | Hai loại độ trễ | "Độ trễ phát hiện" tính từ lúc hành động tới lúc sự kiện hiện trên màn hình, đã gồm `min_duration`. "Delivery latency" (A07, < 1 giây) chỉ tính từ lúc lưu DB tới lúc web nhận. Báo cáo ghi riêng hai số | evaluation.md; đề xuất nhóm |
+| QA#40 | Ảnh khung lúc cảnh báo | Khi tạo cảnh báo (MEDIUM/HIGH), API lưu **một** khung hiển thị mới nhất của camera, tức khung đã render theo chế độ hiển thị (RAW/BLUR/SKELETON, F28), rồi gắn vào chi tiết cảnh báo. Ảnh tự xóa sau **1 giờ**. Chỉ nhân viên xem được, người nhà thì không. Vẫn không lưu video hay chuỗi khung. Thay một phần QA#29. Spec: F41 | Yêu cầu người dùng (2026-12-17) |
 | QA#39 | Huấn luyện bộ phân loại trên điểm mốc | Cho phép huấn luyện **một bộ phân loại nhẹ** (scikit-learn) trên cửa sổ đặc trưng tính từ điểm mốc MediaPipe, cho riêng `ABNORMAL_MOVEMENT`, bổ sung cho luật F23. Model pose/face vẫn pretrained, không đổi trọng số. Chỉ dùng tập dev (URFD, GMDCSA24), kiểm định chéo theo nhóm; tập test chỉ dùng một lần ở F29. Engine vẫn thuần; bật/tắt bằng cấu hình (mặc định `ml` từ 17/12/2026 theo người dùng, ngưỡng 0,97). Thay một phần QA về "không train" trong PRD §5.3 và AGENTS.md quy tắc 2. Spec: F40; ADR-0011. Nên xin ý kiến giảng viên hướng dẫn vì khác HS §5.5 | Yêu cầu người dùng (2026-12-17) |
 | QA#38 | Dòng miễn trừ trên giao diện | Bỏ khỏi UI: dòng "Bản thử nghiệm - dữ liệu mô phỏng. Công cụ hỗ trợ quan sát…" (chân menu, trang đăng nhập), ghi chú "Timeline là nguồn tham khảo…", "Video gốc chỉ dùng trong môi trường thử nghiệm", gợi ý "Chỉ dùng mã thử nghiệm…". Giới hạn sử dụng (PRD §9) vẫn nêu trong tài liệu, slide và khi trình bày. Nhãn "Đang nghỉ - dữ liệu tham khảo" giữ nguyên vì là quy tắc ngôn ngữ (không phân loại ngủ/tỉnh) | Yêu cầu người dùng (2026-11-20) |
 

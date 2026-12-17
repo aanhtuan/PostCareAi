@@ -21,6 +21,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Text,
     Time,
     func,
@@ -259,6 +260,26 @@ class Alert(Base):
     acknowledger: Mapped[User | None] = relationship(foreign_keys=[acknowledged_by])
     outcome_user: Mapped[User | None] = relationship(foreign_keys=[outcome_by])
     resolver: Mapped[User | None] = relationship(foreign_keys=[resolved_by])
+    snapshot: Mapped["AlertSnapshot | None"] = relationship(
+        back_populates="alert", uselist=False, passive_deletes=True
+    )
+
+
+class AlertSnapshot(Base):
+    """Khung hiển thị lúc tạo cảnh báo (F41, QA#40). Hết hạn sau `alert_snapshot_ttl_s`."""
+
+    __tablename__ = "alert_snapshots"
+
+    alert_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("alerts.id", ondelete="CASCADE"), primary_key=True
+    )
+    # Nạp trễ: danh sách cảnh báo chỉ cần metadata, không kéo bytes ảnh.
+    image: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    display_mode: Mapped[DisplayMode] = mapped_column(pg_enum(DisplayMode, "display_mode"))
+    captured_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+
+    alert: Mapped[Alert] = relationship(back_populates="snapshot")
 
 
 class AuditLog(Base):

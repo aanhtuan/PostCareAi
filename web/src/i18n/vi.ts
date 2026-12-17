@@ -387,6 +387,11 @@ export const vi = {
     quality: 'Chất lượng quan sát',
     openLive: 'Theo dõi trực tiếp',
     openTimeline: 'Lịch sử theo dõi',
+    // F41: khung hình lúc tạo cảnh báo, theo chế độ hiển thị của camera, tự xóa sau 1 giờ.
+    snapshotTitle: 'Khung hình lúc cảnh báo',
+    snapshotNone: 'Không có khung hình lúc cảnh báo',
+    snapshotLoadError: 'Không tải được khung hình lúc cảnh báo.',
+    snapshotExpires: 'Khung hình tự xóa lúc {time}',
     newNotification: 'Giường {bed} - {title}',
     soundHint: 'Âm thanh cảnh báo ưu tiên cao chỉ phát sau khi bạn đã thao tác trên trang.',
   },

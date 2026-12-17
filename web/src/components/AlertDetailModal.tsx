@@ -6,6 +6,7 @@ import { useAlertDetail } from '../api/hooks';
 import type { AlertOut, UserRef } from '../api/types';
 import { fmt, vi } from '../i18n/vi';
 import { formatDateTime } from '../utils/time';
+import { AlertSnapshot } from './AlertSnapshot';
 import { AlertStatusBadge, OutcomeText, PriorityBadge } from './Badges';
 
 function person(user: UserRef | null | undefined, at: string | null | undefined): string {
@@ -39,6 +40,7 @@ export function AlertDetailModal({
       {alert && (
         <Stack>
           <Text fw={600}>{vi.event[alert.event.code]}</Text>
+          <AlertSnapshot alertId={alert.id} expiresAt={alert.snapshot_expires_at} />
           <Table withRowBorders={false} verticalSpacing={4}>
             <Table.Tbody>
               <Row label={vi.alerts.occurredAt} value={formatDateTime(alert.event.occurred_at)} />

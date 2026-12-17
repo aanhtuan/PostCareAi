@@ -170,6 +170,18 @@ Index: `(session_id, occurred_at)`, `(bed_id, occurred_at)`.
 
 Index: `(status, created_at)`.
 
+### alert_snapshots (F41)
+
+Khung hiển thị lúc tạo cảnh báo (QA#40). Một cảnh báo có tối đa một ảnh.
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| alert_id | FK → alerts, PK | `ON DELETE CASCADE` | |
+| image | bytea | not null | JPEG worker đã render theo `display_mode` (F28); ORM nạp trễ |
+| display_mode | enum `display_mode` | not null | Chế độ hiển thị của camera lúc chụp |
+| captured_at | timestamptz | not null | Lúc API nhận khung |
+| expires_at | timestamptz | not null, index | `alerts.created_at` + `alert_snapshot_ttl_s` (mặc định 1 giờ); API xóa định kỳ |
+
 ### audit_logs (F01)
 
 | Cột | Kiểu | Ràng buộc | Ghi chú |
@@ -200,7 +212,7 @@ Bảng chỉ INSERT; code không có hàm update hay delete.
 |---|---|---|
 | Trạng thái cơ thể hiện tại của giường | RAM của API (cập nhật từ worker), phát qua WS `bed.state` | Thay đổi liên tục; chỉ lưu sự kiện |
 | Keypoint mới nhất của người mục tiêu | RAM của API (từ `target_keypoints` của worker), phát qua WS `family.skeleton` (F36) | Chỉ khi có quyền mức `SKELETON`; không lưu |
-| Khung hình xem trực tiếp | RAM của API (chỉ khung mới nhất) | Không lưu ảnh (QA#29) |
+| Khung hình xem trực tiếp | RAM của API (chỉ khung mới nhất) | Không lưu luồng (QA#29). Ngoại lệ: một khung lúc tạo cảnh báo, giữ 1 giờ (`alert_snapshots`, F41, QA#40) |
 | Video test, ground truth | `data/` (gitignore) | Có quyền sử dụng; không đưa vào git |
 | Kết quả replay/eval | `runs/`, `reports/` | Artefact dev |
 

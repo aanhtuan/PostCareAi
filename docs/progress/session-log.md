@@ -2,6 +2,26 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 (5) – Claude Code (Opus) – F41: ảnh chụp camera lúc cảnh báo
+
+- **Đã làm:**
+  - Theo yêu cầu người dùng: xóa toàn bộ dữ liệu cảnh báo và sự kiện trong DB dev (`TRUNCATE alerts, events RESTART IDENTITY`). Audit log giữ nguyên.
+  - Spec F41 và QA#40, người dùng chốt: ảnh theo chế độ hiển thị, giữ 1 giờ. QA#40 thay một phần QA#29.
+  - Backend:
+    - bảng `alert_snapshots` (migration 0008);
+    - `ingest_event(capture=...)` sao khung `display` còn mới trong `LatestFrameStore` khi tạo cảnh báo;
+    - `GET /api/v1/alerts/{id}/snapshot`;
+    - `AlertOut.snapshot_expires_at`;
+    - vòng lặp xóa ảnh hết hạn trong `api/main.py`.
+  - Web: `AlertSnapshot` trong hộp thoại chi tiết cảnh báo, tải ảnh bằng `apiBlob` (token nằm trong header, không nằm trong URL).
+  - Test: `tests/api/test_alert_snapshot.py` (8 ca) và `AlertSnapshot.test.tsx` (3 ca).
+- **Đang dở:** chưa review, chưa merge. Nhánh `feat/F41-alert-snapshot`.
+- **Bước tiếp theo:**
+  - `make db-upgrade` trên DB dev (migration 0008), rồi khởi động lại API.
+  - Chạy worker, để cảnh báo phát sinh, rồi mở chi tiết cảnh báo để kiểm tra ảnh.
+  - `/review F41`.
+- **Blocker:** không.
+
 ## 2026-12-17 (4) – Claude Code (Opus) – F40: mặc định `ml`, merge vào `main`
 
 - **Đã làm:**

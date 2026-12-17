@@ -84,3 +84,24 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
   return data as T;
 }
+
+/** Tải ảnh/bytes có header `Authorization` (token không nằm trong URL; F41 R7). */
+export async function apiBlob(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {};
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(`/api/v1${path}`, { headers, cache: 'no-store' });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', vi.common.networkError, {});
+  }
+  if (!res.ok) {
+    if (res.status === 401) {
+      tokenStore.clear();
+      unauthorizedHandler?.();
+    }
+    throw new ApiError(res.status, 'ERROR', vi.common.genericError, {});
+  }
+  return res.blob();
+}

@@ -48,3 +48,4 @@ Mỗi feature có một spec theo [_TEMPLATE.md](_TEMPLATE.md). Mỗi feature d�
 | [F38](F38-observation-profiles.md) | Hồ sơ quan sát camera | Sau MVP | MVP mở rộng | A+B+C | F07, F15, F23, F25, F26, F28 | Yêu cầu người dùng (2026-11-21); ADR-0009 | In progress |
 | [F39](F39-ui-redesign.md) | Làm lại giao diện web | Sau MVP | Sau MVP | C | F20–F23, F35, F37 | Yêu cầu người dùng (2026-12-17) | In review |
 | [F40](F40-landmark-movement-classifier.md) | Bộ phân loại chuyển động bất thường học từ điểm mốc | Sau MVP | Sau MVP (trước F29 chạy tập test) | A | F12, F16, F23 | Yêu cầu người dùng (2026-12-17); QA#39; ADR-0011 | Done |
+| [F41](F41-alert-snapshot.md) | Ảnh chụp camera lúc cảnh báo | Sau MVP | Sau MVP | B, C | F06, F07, F17, F20, F28 | Yêu cầu người dùng (2026-12-17); QA#40 | In review |
