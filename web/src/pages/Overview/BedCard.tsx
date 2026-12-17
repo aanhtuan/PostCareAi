@@ -45,12 +45,9 @@ export function BedCard({ bed }: { bed: OverviewBedOut }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') open();
       }}
-      className="pc-interactive pc-rail pc-bed-card"
+      className="pc-interactive pc-bed-card"
       data-tone={tone}
       data-status={status}
-      style={
-        high ? { borderColor: 'var(--pc-red)', boxShadow: '0 0 0 1px var(--pc-red)' } : undefined
-      }
     >
       {flash && <span key={bed.pending_alert_count} className="pc-flash-ring" aria-hidden />}
       <Stack gap="md">

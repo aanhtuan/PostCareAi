@@ -30,7 +30,7 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 ## 3. Yêu cầu chi tiết
 
 - **R1.** Nền trắng, vùng phụ #F7F8FA, viền #E6E8EC; một màu chính teal #0B7285; màu trạng thái chỉ khi có nghĩa (đỏ ưu tiên cao, cam cần chú ý, xanh lá ổn/đã xử lý, xám mất kết nối/không đủ dữ liệu). Tương phản chữ đạt WCAG AA. *(Yêu cầu người dùng)*
-  - Ngoại lệ: thẻ giường ở Tổng quan dùng gradient xanh nhạt (#EAF5F8 → trắng), sáng lên khi hover (lớp phủ đổi opacity, 200ms). Hàng sự kiện, thẻ cảnh báo và nút mặc định có hover nhẹ (nền, bóng hoặc viền). *(Yêu cầu người dùng, 2026-12-17)*
+  - Ngoại lệ: thẻ giường ở Tổng quan có khung viền gradient xanh nhạt (#9FD2DA ↔ #E6F4F6) và nền xanh rất nhạt; khi hover viền đậm, sáng hơn (#43A3B4) kèm quầng xanh nhẹ, 200ms. Khung không tô đỏ theo mức ưu tiên; mức ưu tiên đọc qua badge. Hàng sự kiện, thẻ cảnh báo và nút mặc định có hover nhẹ (nền, bóng hoặc viền). *(Yêu cầu người dùng, 2026-12-17)*
 - **R2.** Font Be Vietnam Pro tự host; badge chữ thường; giờ và số đếm dùng chữ số đều cột. *(Yêu cầu người dùng; giả định: tự host để demo trong LAN không cần internet)*
 - **R3.** Icon `@tabler/icons-react` stroke 1.75, cỡ 18–20. *(Yêu cầu người dùng)*
 - **R4.** Hiệu ứng 150–200ms ease-out, chỉ opacity / màu / bóng / transform nhỏ; cảnh báo mới nhấn mạnh một lần ~200ms; tôn trọng `prefers-reduced-motion`; focus ring rõ. *(Yêu cầu người dùng)*
