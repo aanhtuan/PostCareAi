@@ -214,11 +214,25 @@ body {
   overflow: hidden;
 }
 .pc-table thead th,
+.pc-section thead th,
 .pc-table-card thead th {
   background: var(--pc-surface);
   color: var(--pc-muted);
   font-weight: 500;
   font-size: 13px;
+}
+
+/* Bảng danh mục: không ngắt dòng tiêu đề và ô ngắn, cuộn ngang khi hẹp. */
+.pc-section th,
+.pc-section td {
+  white-space: nowrap;
+}
+.pc-wrap {
+  white-space: normal;
+}
+.pc-section .mantine-Badge-root,
+.pc-table .mantine-Badge-root {
+  min-width: max-content;
 }
 
 /* Dải số liệu: một khối chia ô. */

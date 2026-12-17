@@ -1,10 +1,24 @@
 // Thành phần dùng chung cho các mục danh mục trên màn hình Quản lý (F03; F37 dùng lại):
 // khung mục, nút Sửa/Xóa/Khôi phục, nhãn trạng thái, hộp thoại xác nhận xóa mềm (QA#36).
-import { Alert, Badge, Button, Card, Group, Modal, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Card,
+  Group,
+  Modal,
+  Stack,
+  Table,
+  Text,
+  Tooltip,
+} from '@mantine/core';
+import { IconPencil, IconPlus, IconRestore, IconTrash } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import type { ReactNode } from 'react';
 
 import { useCatalogLifecycle, type CatalogResource } from '../../api/hooks';
+import { ToneBadge } from '../../components/Badges';
+import { SectionTitle } from '../../components/PageHeader';
 import { fmt, vi } from '../../i18n/vi';
 import { apiErrorMessage } from './errorMessage';
 
@@ -41,7 +55,8 @@ export function ConfirmDeleteDialog({
             {vi.common.cancel}
           </Button>
           <Button
-            color="red"
+            color="red.9"
+            leftSection={<IconTrash size={16} stroke={1.75} />}
             loading={lifecycle.isPending}
             onClick={() =>
               target &&
@@ -69,13 +84,11 @@ export function ConfirmDeleteDialog({
 
 export function UsageBadge({ active }: { active: boolean }) {
   return active ? (
-    <Badge color="teal" variant="light">
-      {vi.catalog.inUse}
-    </Badge>
+    <ToneBadge tone="green">{vi.catalog.inUse}</ToneBadge>
   ) : (
-    <Badge color="gray" variant="filled">
+    <ToneBadge tone="gray" icon={IconTrash}>
       {vi.catalog.deleted}
-    </Badge>
+    </ToneBadge>
   );
 }
 
@@ -89,44 +102,64 @@ type RowActionsProps = {
 export function RowActions({ active, onEdit, onDelete, onRestore }: RowActionsProps) {
   if (!active) {
     return (
-      <Button size="xs" variant="light" onClick={onRestore}>
+      <Button
+        size="xs"
+        variant="light"
+        leftSection={<IconRestore size={16} stroke={1.75} />}
+        onClick={onRestore}
+      >
         {vi.catalog.restore}
       </Button>
     );
   }
   return (
-    <Group gap="xs" wrap="nowrap">
-      <Button size="xs" variant="default" onClick={onEdit}>
-        {vi.catalog.edit}
-      </Button>
-      <Button size="xs" color="red" variant="light" onClick={onDelete}>
-        {vi.catalog.delete}
-      </Button>
+    <Group gap={4} wrap="nowrap">
+      <Tooltip label={vi.catalog.edit}>
+        <ActionIcon aria-label={vi.catalog.edit} onClick={onEdit}>
+          <IconPencil size={18} stroke={1.75} />
+        </ActionIcon>
+      </Tooltip>
+      <Tooltip label={vi.catalog.delete}>
+        <ActionIcon aria-label={vi.catalog.delete} className="pc-danger-hover" onClick={onDelete}>
+          <IconTrash size={18} stroke={1.75} />
+        </ActionIcon>
+      </Tooltip>
     </Group>
   );
 }
 
 export function Section({
   title,
+  icon,
   canAdd,
   onAdd,
   children,
 }: {
   title: string;
+  icon?: ReactNode;
   canAdd: boolean;
   onAdd: () => void;
   children: ReactNode;
 }) {
   return (
-    <Card withBorder component="section" aria-label={title}>
-      <Group justify="space-between" mb="xs">
-        <Title order={4}>{title}</Title>
-        {canAdd && (
-          <Button size="xs" onClick={onAdd}>
-            {vi.catalog.add}
-          </Button>
-        )}
-      </Group>
+    <Card component="section" aria-label={title} className="pc-section">
+      <SectionTitle
+        icon={icon}
+        right={
+          canAdd && (
+            <Button
+              size="xs"
+              variant="light"
+              leftSection={<IconPlus size={16} stroke={1.75} />}
+              onClick={onAdd}
+            >
+              {vi.catalog.add}
+            </Button>
+          )
+        }
+      >
+        {title}
+      </SectionTitle>
       <Table.ScrollContainer minWidth={480}>{children}</Table.ScrollContainer>
     </Card>
   );

@@ -1,13 +1,26 @@
 // Màn hình "Quản lý giường" (PDF §9.1; F03): giường, bệnh nhân, camera.
 // ADMIN thêm/sửa/xóa (mềm)/khôi phục; vai trò khác chỉ xem danh mục (QA#15, QA#36).
 // Mở/kết thúc phiên (F04) vẫn dành cho vai trò được ghi. Khu vực, ca trực: F37.
-import { Badge, Button, Group, Stack, Switch, Table, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, SimpleGrid, Stack, Switch, Table, Text } from '@mantine/core';
+import {
+  IconAdjustments,
+  IconArrowsExchange,
+  IconBed,
+  IconDeviceCctv,
+  IconInfoCircle,
+  IconPlayerPlay,
+  IconPlayerPause,
+  IconUser,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useBeds, useCameras, usePatients } from '../../api/hooks';
 import { CATALOG_ADMIN_ROLES, type BedOut, type CameraOut, type PatientOut } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { ToneBadge } from '../../components/Badges';
+import { PageHeader } from '../../components/PageHeader';
+import { CAMERA_ICON, CAMERA_TONE } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
 import { formatTime } from '../../utils/time';
 import { AreasTab } from './AreasTab';
@@ -41,9 +54,9 @@ function SessionCell({ bed }: { bed: BedOut }) {
         </Text>
       )}
       {s.paused_at && (
-        <Badge color="orange" variant="light" title={vi.capture.paused}>
+        <ToneBadge tone="orange" icon={IconPlayerPause} title={vi.capture.paused}>
           {vi.capture.pausedShort}
-        </Badge>
+        </ToneBadge>
       )}
     </Stack>
   );
@@ -69,23 +82,30 @@ export function ManagementPage() {
   const [toDelete, setToDelete] = useState<DeleteTarget | null>(null);
 
   return (
-    <Stack>
-      <Group justify="space-between">
-        <Title order={2}>{vi.management.title}</Title>
-        <Switch
-          label={vi.catalog.showDeleted}
-          checked={showDeleted}
-          onChange={(e) => setShowDeleted(e.currentTarget.checked)}
-        />
-      </Group>
-      {!isAdmin && <Text c="dimmed">{vi.catalog.readOnly}</Text>}
+    <Stack gap="lg">
+      <PageHeader
+        title={vi.management.title}
+        actions={
+          <Switch
+            label={vi.catalog.showDeleted}
+            checked={showDeleted}
+            onChange={(e) => setShowDeleted(e.currentTarget.checked)}
+          />
+        }
+      />
+      {!isAdmin && (
+        <Alert variant="light" color="gray" icon={<IconInfoCircle size={20} stroke={1.75} />}>
+          {vi.catalog.readOnly}
+        </Alert>
+      )}
 
       <Section
         title={vi.management.beds}
+        icon={<IconBed size={20} stroke={1.75} />}
         canAdd={isAdmin}
         onAdd={() => setForm({ kind: 'bed', item: null })}
       >
-        <Table striped>
+        <Table>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{vi.bed.code}</Table.Th>
@@ -103,14 +123,34 @@ export function ManagementPage() {
                 <Table.Td fw={700}>{b.code}</Table.Td>
                 <Table.Td>{b.area.name}</Table.Td>
                 <Table.Td>
-                  {b.camera
-                    ? `${b.camera.name} · ${vi.cameraStatus[b.camera.status]}`
-                    : vi.camera.notAssigned}
+                  {b.camera ? (
+                    <Stack gap={2}>
+                      <Text size="sm">{b.camera.name}</Text>
+                      <Group
+                        gap={4}
+                        wrap="nowrap"
+                        data-tone={CAMERA_TONE[b.camera.status]}
+                        style={{ color: 'var(--tone-ink)' }}
+                      >
+                        {(() => {
+                          const Ico = CAMERA_ICON[b.camera.status];
+                          return <Ico size={14} stroke={1.75} aria-hidden />;
+                        })()}
+                        <Text size="xs" c="inherit">
+                          {vi.cameraStatus[b.camera.status]}
+                        </Text>
+                      </Group>
+                    </Stack>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      {vi.camera.notAssigned}
+                    </Text>
+                  )}
                 </Table.Td>
                 <Table.Td>
                   <SessionCell bed={b} />
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="pc-num">
                   {b.active_session ? formatTime(b.active_session.started_at) : vi.common.none}
                 </Table.Td>
                 <Table.Td>
@@ -124,13 +164,22 @@ export function ManagementPage() {
                         (b.active_session ? (
                           <>
                             <EndSessionButton session={b.active_session} />
-                            <Button size="xs" variant="light" onClick={() => setTransferFor(b)}>
+                            <Button
+                              size="xs"
+                              variant="default"
+                              leftSection={<IconArrowsExchange size={16} stroke={1.75} />}
+                              onClick={() => setTransferFor(b)}
+                            >
                               {vi.session.transfer}
                             </Button>
                             <PauseCaptureButton session={b.active_session} />
                           </>
                         ) : (
-                          <Button size="xs" onClick={() => setStartFor(b)}>
+                          <Button
+                            size="xs"
+                            leftSection={<IconPlayerPlay size={16} stroke={1.75} />}
+                            onClick={() => setStartFor(b)}
+                          >
                             {vi.session.start}
                           </Button>
                         ))}
@@ -159,13 +208,90 @@ export function ManagementPage() {
         </Table>
       </Section>
 
-      <Group align="flex-start" grow>
+      <Section
+        title={vi.management.cameras}
+        icon={<IconDeviceCctv size={20} stroke={1.75} />}
+        canAdd={isAdmin}
+        onAdd={() => setForm({ kind: 'camera', item: null })}
+      >
+        <Table>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{vi.camera.name}</Table.Th>
+              <Table.Th>{vi.camera.sourceType}</Table.Th>
+              <Table.Th>{vi.camera.source}</Table.Th>
+              <Table.Th>{vi.common.bed}</Table.Th>
+              <Table.Th>{vi.camera.observationProfileColumn}</Table.Th>
+              <Table.Th>{vi.camera.status}</Table.Th>
+              {isAdmin && <Table.Th>{vi.management.actions}</Table.Th>}
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {(cameras.data ?? []).map((c) => (
+              <Table.Tr key={c.id}>
+                <Table.Td fw={600}>{c.name}</Table.Td>
+                <Table.Td>{vi.sourceType[c.source_type]}</Table.Td>
+                <Table.Td>
+                  <Text
+                    size="xs"
+                    c="dimmed"
+                    className="pc-wrap"
+                    style={{ wordBreak: 'break-all' }}
+                    maw={280}
+                  >
+                    {c.source}
+                  </Text>
+                </Table.Td>
+                <Table.Td>{c.bed_code ?? vi.common.none}</Table.Td>
+                <Table.Td>{vi.observationProfile[c.observation_profile]}</Table.Td>
+                <Table.Td>
+                  {c.is_active ? (
+                    <ToneBadge tone={CAMERA_TONE[c.status]} icon={CAMERA_ICON[c.status]}>
+                      {vi.cameraStatus[c.status]}
+                    </ToneBadge>
+                  ) : (
+                    <UsageBadge active={false} />
+                  )}
+                </Table.Td>
+                {isAdmin && (
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      {c.is_active && (
+                        <Button
+                          size="xs"
+                          variant="light"
+                          component={Link}
+                          to={`/cameras/${c.id}/config`}
+                          leftSection={<IconAdjustments size={16} stroke={1.75} />}
+                        >
+                          {vi.cameraConfig.open}
+                        </Button>
+                      )}
+                      <RowActions
+                        active={c.is_active}
+                        onEdit={() => setForm({ kind: 'camera', item: c })}
+                        onDelete={() =>
+                          setToDelete({ resource: 'cameras', id: c.id, name: c.name })
+                        }
+                        onRestore={() => restore('cameras', c.id, c.name)}
+                      />
+                    </Group>
+                  </Table.Td>
+                )}
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Section>
+
+      <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="lg">
         <Section
           title={vi.management.patients}
+          icon={<IconUser size={20} stroke={1.75} />}
           canAdd={isAdmin}
           onAdd={() => setForm({ kind: 'patient', item: null })}
         >
-          <Table striped>
+          <Table>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{vi.management.patientCode}</Table.Th>
@@ -181,9 +307,9 @@ export function ManagementPage() {
                   <Table.Td>{p.note ?? vi.common.none}</Table.Td>
                   <Table.Td>
                     {p.is_active ? (
-                      <Badge color={p.active_session_id ? 'teal' : 'gray'} variant="light">
+                      <ToneBadge tone={p.active_session_id ? 'brand' : 'gray'}>
                         {p.active_session_id ? vi.management.inSession : vi.management.free}
-                      </Badge>
+                      </ToneBadge>
                     ) : (
                       <UsageBadge active={false} />
                     )}
@@ -212,69 +338,9 @@ export function ManagementPage() {
           </Table>
         </Section>
 
-        <Section
-          title={vi.management.cameras}
-          canAdd={isAdmin}
-          onAdd={() => setForm({ kind: 'camera', item: null })}
-        >
-          <Table striped>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{vi.camera.name}</Table.Th>
-                <Table.Th>{vi.camera.sourceType}</Table.Th>
-                <Table.Th>{vi.camera.source}</Table.Th>
-                <Table.Th>{vi.common.bed}</Table.Th>
-                <Table.Th>{vi.camera.observationProfileColumn}</Table.Th>
-                <Table.Th>{vi.camera.status}</Table.Th>
-                {isAdmin && <Table.Th>{vi.management.actions}</Table.Th>}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {(cameras.data ?? []).map((c) => (
-                <Table.Tr key={c.id}>
-                  <Table.Td>{c.name}</Table.Td>
-                  <Table.Td>{vi.sourceType[c.source_type]}</Table.Td>
-                  <Table.Td ff="monospace">{c.source}</Table.Td>
-                  <Table.Td>{c.bed_code ?? vi.common.none}</Table.Td>
-                  <Table.Td>{vi.observationProfile[c.observation_profile]}</Table.Td>
-                  <Table.Td>
-                    {c.is_active ? vi.cameraStatus[c.status] : <UsageBadge active={false} />}
-                  </Table.Td>
-                  {isAdmin && (
-                    <Table.Td>
-                      <Group gap="xs" wrap="nowrap">
-                        {c.is_active && (
-                          <Button
-                            size="xs"
-                            variant="light"
-                            component={Link}
-                            to={`/cameras/${c.id}/config`}
-                          >
-                            {vi.cameraConfig.open}
-                          </Button>
-                        )}
-                        <RowActions
-                          active={c.is_active}
-                          onEdit={() => setForm({ kind: 'camera', item: c })}
-                          onDelete={() =>
-                            setToDelete({ resource: 'cameras', id: c.id, name: c.name })
-                          }
-                          onRestore={() => restore('cameras', c.id, c.name)}
-                        />
-                      </Group>
-                    </Table.Td>
-                  )}
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Section>
-      </Group>
-
-      <Group align="flex-start" grow>
         <AreasTab isAdmin={isAdmin} showDeleted={showDeleted} />
         <ShiftsTab isAdmin={isAdmin} showDeleted={showDeleted} />
-      </Group>
+      </SimpleGrid>
 
       {form?.kind === 'bed' && (
         <BedForm key={form.item?.id ?? 'new'} bed={form.item} onClose={() => setForm(null)} />

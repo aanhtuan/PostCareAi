@@ -1,6 +1,7 @@
 // Màn hình "Cấu hình camera" (F08 R8–R10; PDF §9.1). Chỉ ADMIN (route bọc RequireRole; API kiểm tra
 // lại). Lưu ROI hoặc ngưỡng → API tăng config_version → worker tải lại ≤5 s (F06; A02).
-import { Alert, Button, Card, Grid, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Card, Grid, Stack } from '@mantine/core';
+import { IconArrowLeft, IconInfoCircle, IconPolygon } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { Link, useParams, useSearchParams } from 'react-router';
 
@@ -12,6 +13,8 @@ import {
   useSaveThresholds,
 } from '../../api/hooks';
 import { useAuth } from '../../auth/useAuth';
+import { ErrorState, LoadingState } from '../../components/EmptyState';
+import { PageHeader, SectionTitle } from '../../components/PageHeader';
 import { fmt, vi } from '../../i18n/vi';
 import { apiErrorMessage } from '../Management/errorMessage';
 import { ImageQualityIndicator } from './ImageQualityIndicator';
@@ -41,8 +44,8 @@ export function CameraConfigPage() {
   const saveRoi = useSaveRoi(cameraId);
   const saveThresholds = useSaveThresholds(cameraId);
 
-  if (camera.isPending) return <Loader />;
-  if (!camera.data) return <Alert color="red">{vi.common.loadError}</Alert>;
+  if (camera.isPending) return <LoadingState label={vi.common.loading} />;
+  if (!camera.data) return <ErrorState message={vi.common.loadError} />;
   const cam = camera.data;
   const requiresRoi = cam.observation_profile === 'BED_MONITORING';
   const online = cam.status === 'ONLINE';
@@ -53,31 +56,39 @@ export function CameraConfigPage() {
     notifications.show({ color: 'red', message: errorMessage(err) });
 
   return (
-    <Stack>
-      <Group justify="space-between">
-        <Stack gap={0}>
-          <Title order={2}>{title}</Title>
-          <Text c="dimmed">
-            {fmt(t.subtitle, {
-              name: cam.name,
-              bed: cam.bed_code ? fmt(vi.bed.title, { code: cam.bed_code }) : t.noBed,
-            })}
-          </Text>
-        </Stack>
-        <Button component={Link} to={livePath ?? '/management'} variant="default">
-          {livePath ? t.backToLive : t.back}
-        </Button>
-      </Group>
-      <Grid>
+    <Stack gap="lg">
+      <PageHeader
+        title={title}
+        description={fmt(t.subtitle, {
+          name: cam.name,
+          bed: cam.bed_code ? fmt(vi.bed.title, { code: cam.bed_code }) : t.noBed,
+        })}
+        actions={
+          <Button
+            component={Link}
+            to={livePath ?? '/management'}
+            variant="default"
+            leftSection={<IconArrowLeft size={18} stroke={1.75} />}
+          >
+            {livePath ? t.backToLive : t.back}
+          </Button>
+        }
+      />
+      <Grid gutter="lg">
         <Grid.Col span={{ base: 12, lg: 8 }}>
-          <Card withBorder>
-            <Title order={4} mb="xs">
+          <Card>
+            <SectionTitle icon={<IconPolygon size={20} stroke={1.75} />}>
               {requiresRoi ? t.roi.title : vi.observationProfile[cam.observation_profile]}
-            </Title>
+            </SectionTitle>
             {requiresRoi ? (
               <>
                 {online && cam.display_mode === 'SKELETON' && (
-                  <Alert mb="sm" color="blue" variant="light">
+                  <Alert
+                    mb="sm"
+                    color="brand"
+                    variant="light"
+                    icon={<IconInfoCircle size={20} stroke={1.75} />}
+                  >
                     {t.roi.useBlurredImage}
                   </Alert>
                 )}
@@ -96,7 +107,11 @@ export function CameraConfigPage() {
                 />
               </>
             ) : (
-              <Alert color="blue" variant="light">
+              <Alert
+                color="brand"
+                variant="light"
+                icon={<IconInfoCircle size={20} stroke={1.75} />}
+              >
                 {vi.camera.observationProfileNoRoi}
               </Alert>
             )}
@@ -106,7 +121,7 @@ export function CameraConfigPage() {
           <ImageQualityIndicator runtime={cam.runtime} />
         </Grid.Col>
       </Grid>
-      <Card withBorder>
+      <Card>
         {thresholds.data ? (
           <ThresholdsForm
             data={thresholds.data}
@@ -130,9 +145,9 @@ export function CameraConfigPage() {
             }
           />
         ) : thresholds.isError ? (
-          <Alert color="red">{errorMessage(thresholds.error)}</Alert>
+          <ErrorState message={errorMessage(thresholds.error)} />
         ) : (
-          <Loader />
+          <LoadingState />
         )}
       </Card>
     </Stack>

@@ -12,6 +12,7 @@ type ToneBadgeProps = Omit<BadgeProps, 'color' | 'variant'> & {
   /** Nền đặc màu tông (chỉ dùng cho ưu tiên cao). */
   solid?: boolean;
   role?: string;
+  title?: string;
   children: ReactNode;
 };
 

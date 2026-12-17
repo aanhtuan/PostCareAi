@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Center,
+  Group,
   Paper,
   PasswordInput,
   Stack,
@@ -9,6 +10,13 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
+import {
+  IconAlertCircle,
+  IconHeartbeat,
+  IconLock,
+  IconLogin2,
+  IconUser,
+} from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 
@@ -45,25 +53,41 @@ export function LoginPage() {
   };
 
   return (
-    <Center mih="100vh" bg="gray.0">
-      <Paper withBorder shadow="sm" p="xl" w={380}>
+    <Center mih="100vh" p="md" className="pc-login-bg">
+      <Paper withBorder radius="xl" shadow="sm" p={{ base: 'lg', sm: 40 }} w={420} maw="100%">
         <form onSubmit={submit}>
-          <Stack>
-            <div>
-              <Title order={2} c="teal.8">
-                {vi.app.name}
-              </Title>
-              <Text c="dimmed" size="sm">
-                {vi.app.tagline}
-              </Text>
-            </div>
-            <Title order={4}>{vi.auth.title}</Title>
-            {error && <Alert color="red">{error}</Alert>}
+          <Stack gap="lg">
+            <Group gap="sm" wrap="nowrap">
+              <span
+                className="pc-tile"
+                data-tone="brand"
+                style={{ width: 44, height: 44 }}
+                aria-hidden
+              >
+                <IconHeartbeat size={26} stroke={1.75} />
+              </span>
+              <div>
+                <Text fw={700} size="xl" lh={1.2}>
+                  {vi.app.name}
+                </Text>
+                <Text c="dimmed" size="sm">
+                  {vi.app.tagline}
+                </Text>
+              </div>
+            </Group>
+            <Title order={3}>{vi.auth.title}</Title>
+            {error && (
+              <Alert color="red" variant="light" icon={<IconAlertCircle size={20} stroke={1.75} />}>
+                {error}
+              </Alert>
+            )}
             <TextInput
               label={vi.auth.username}
               value={username}
               onChange={(e) => setUsername(e.currentTarget.value)}
               autoComplete="username"
+              leftSection={<IconUser size={18} stroke={1.75} />}
+              size="md"
               required
             />
             <PasswordInput
@@ -71,9 +95,16 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.currentTarget.value)}
               autoComplete="current-password"
+              leftSection={<IconLock size={18} stroke={1.75} />}
+              size="md"
               required
             />
-            <Button type="submit" loading={busy}>
+            <Button
+              type="submit"
+              size="md"
+              loading={busy}
+              leftSection={<IconLogin2 size={18} stroke={1.75} />}
+            >
               {vi.auth.submit}
             </Button>
           </Stack>
