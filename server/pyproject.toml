@@ -22,6 +22,8 @@ dependencies = [
     "opencv-contrib-python>=4.10,<5",
     "mediapipe>=1.2.3,<2",
     "psutil>=7.2.2",
+    # F40: bộ phân loại chuyển động trên điểm mốc (ADR-0011)
+    "scikit-learn>=1.5,<2",
 ]
 
 [project.scripts]

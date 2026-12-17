@@ -26,7 +26,7 @@ Phiên bản chính xác được **khóa ở F00** bằng `server/uv.lock` và 
 | CLI | Typer | 0.x | 0.27.3 | Đơn giản, có type hint | click, argparse |
 | HTTP client (worker) | httpx | 0.x | 0.28.1 | Sync + async, keep-alive | requests |
 | Cấu hình engine | PyYAML | 6.x | 6.0.3 (phụ thuộc chính từ F10: `postcare.schemas.engine_config` đọc `config/engine.default.yaml` và `config/cameras/*.yaml`; không thêm `types-PyYAML`, mypy bỏ qua stub thiếu cho `yaml`) | File ngưỡng dễ đọc | TOML |
-| Học máy cổ điển (F40) | scikit-learn (kéo theo joblib, scipy) | 1.x | — (khóa khi làm F40) | Bộ phân loại chuyển động trên đặc trưng điểm mốc: Logistic Regression, Random Forest, HistGradientBoosting; `GroupKFold`, PR-AUC; lưu model bằng joblib; BSD-3; chạy nhanh trên CPU (QA#39, ADR-0011) | XGBoost/LightGBM (thêm phụ thuộc, lợi ích nhỏ với dữ liệu cỡ này), PyTorch (quá nặng) |
+| Học máy cổ điển (F40) | scikit-learn (kéo theo joblib, scipy) | 1.x | scikit-learn 1.10.0, joblib 1.6.0, scipy 1.18.1, threadpoolctl 3.8.0 (F40; numpy dùng chung bản 2.5.5 của opencv) | Bộ phân loại chuyển động trên đặc trưng điểm mốc: Logistic Regression, Random Forest, HistGradientBoosting; `GroupKFold`, PR-AUC; lưu model bằng joblib; BSD-3; chạy nhanh trên CPU (QA#39, ADR-0011) | XGBoost/LightGBM (thêm phụ thuộc, lợi ích nhỏ với dữ liệu cỡ này), PyTorch (quá nặng) |
 | Đo tài nguyên | psutil | 5.x+ | 7.2.2 (F11: `postcare probe --pose` đo CPU %, RAM MB) | CPU/RAM cho báo cáo (HS §8.2) | — |
 | Client WebSocket (đo delivery) | websockets | 12.x+ | — | Lệnh `measure-delivery` của F29 đo thời gian WS nhận sự kiện | httpx-ws |
 | Chạy nhiều tiến trình dev | honcho | 2.x | 2.0.0 | Đọc `Procfile.dev`, chạy được trên Windows | 3 terminal riêng |
