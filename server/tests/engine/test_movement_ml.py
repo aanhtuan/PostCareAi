@@ -20,6 +20,10 @@ def ml_cfg(mode: str = "ml", **ml: Any) -> Any:
 
 ML = ml_cfg().abnormal_movement.ml
 HOLD_S = ML.min_duration_s
+HIGH = round(ML.threshold + (1.0 - ML.threshold) / 2, 4)
+"""Điểm trên ngưỡng cấu hình (không viết cứng ngưỡng vào test)."""
+SPIKE_S = HOLD_S / 2
+"""Gai ngắn hơn `min_duration_s`."""
 
 
 def scored(
@@ -50,14 +54,14 @@ def test_default_mode_is_off_and_threshold_from_config() -> None:
 
 def test_ml_score_held_emits_event() -> None:
     t0 = SETTLE_S
-    obs = scored(upright(t0 + 3), [(t0, t0 + 1.0, 0.9)])
+    obs = scored(upright(t0 + 3), [(t0, t0 + 1.0, HIGH)])
     outs = run_engine(obs, ml_cfg())
     found = abnormal(outs)
     assert len(found) == 1
     ev = found[0]
     assert ev.priority == Priority.HIGH
     assert ev.explanation["detector"] == "ml"
-    assert ev.explanation["movement_score"] == 0.9
+    assert ev.explanation["movement_score"] == HIGH
     assert ev.explanation["threshold"] == ML.threshold
     held = ev.detected_at_ms - ev.occurred_at_ms
     assert held >= HOLD_S * 1000
@@ -67,7 +71,7 @@ def test_ml_score_held_emits_event() -> None:
 
 def test_ml_score_short_spike_no_event() -> None:
     t0 = SETTLE_S
-    obs = scored(upright(t0 + 3), [(t0, t0 + 0.2, 0.95), (t0 + 1.0, t0 + 1.2, 0.95)])
+    obs = scored(upright(t0 + 3), [(t0, t0 + SPIKE_S, HIGH), (t0 + 1.0, t0 + 1.0 + SPIKE_S, HIGH)])
     assert abnormal(run_engine(obs, ml_cfg())) == []
 
 
@@ -80,22 +84,23 @@ def test_ml_score_below_threshold_no_event() -> None:
 
 def test_ml_mode_off_ignores_score() -> None:
     t0 = SETTLE_S
-    obs = scored(upright(t0 + 3), [(t0, t0 + 2.0, 0.99)])
+    obs = scored(upright(t0 + 3), [(t0, t0 + 2.0, HIGH)])
     assert abnormal(run_engine(obs, ml_cfg("off"))) == []
 
 
 def test_one_event_per_continuous_high_segment() -> None:
     t0 = SETTLE_S
-    obs = scored(upright(t0 + 4), [(t0, t0 + 3.0, 0.9)])
+    obs = scored(upright(t0 + 4), [(t0, t0 + 3.0, HIGH)])
     assert len(abnormal(run_engine(obs, ml_cfg()))) == 1
 
 
 def test_no_observation_does_not_use_stale_score() -> None:
     t0 = SETTLE_S
-    seq = PoseSequence(fps=FPS, start=UPRIGHT).hold(seconds=t0 + 0.2)
+    seq = PoseSequence(fps=FPS, start=UPRIGHT).hold(seconds=t0 + SPIKE_S)
     seq.drop_landmarks(seconds=3, mode="missing")
-    # điểm cao 0,2 s cuối lúc còn thấy người, rồi mất người và khung không có điểm mới
-    obs = scored(seq.build(), [(t0, t0 + 0.2, 0.95)])
+    # điểm cao (ngắn hơn min_duration_s) lúc còn thấy người, rồi mất người và khung không có
+    # điểm mới: nếu engine dùng lại điểm cũ thì sẽ đủ min_duration_s trong lúc mất người
+    obs = scored(seq.build(), [(t0, t0 + SPIKE_S, HIGH)])
     assert abnormal(run_engine(obs, ml_cfg())) == []
 
 
@@ -104,7 +109,7 @@ def test_hold_cannot_start_while_not_observed() -> None:
     seq = PoseSequence(fps=FPS, start=UPRIGHT).hold(seconds=t0)
     seq.drop_landmarks(seconds=3, mode="missing")
     # có điểm nhưng toàn bộ khoảng giữ nằm trong lúc không thấy người
-    obs = scored(seq.build(), [(t0 + 0.5, t0 + 2.5, 0.95)])
+    obs = scored(seq.build(), [(t0 + 0.5, t0 + 2.5, HIGH)])
     assert abnormal(run_engine(obs, ml_cfg())) == []
 
 
@@ -117,7 +122,7 @@ def test_ml_mode_disables_rule_branch() -> None:
 def test_ml_and_rule_share_debounce() -> None:
     base = fall()
     t_fall = SETTLE_S
-    obs = scored(base.build(), [(t_fall, t_fall + 2.0, 0.9)])
+    obs = scored(base.build(), [(t_fall, t_fall + 2.0, HIGH)])
     outs = run_engine(obs, ml_cfg("rule_or_ml"))
     found = abnormal(outs)
     assert len(found) == 1, codes(outs)
