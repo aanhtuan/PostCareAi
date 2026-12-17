@@ -1,24 +1,59 @@
-import { AppShell, Badge, Burger, Button, Group, NavLink, Stack, Text } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { useContext } from 'react';
+import {
+  ActionIcon,
+  AppShell,
+  Avatar,
+  Box,
+  Burger,
+  Group,
+  NavLink,
+  ScrollArea,
+  Stack,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core';
+import { useDisclosure, useLocalStorage } from '@mantine/hooks';
+import {
+  IconArrowsExchange,
+  IconBellRinging,
+  IconBuildingHospital,
+  IconClockHour4,
+  IconHeartbeat,
+  IconLayoutDashboard,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
+  IconLogout,
+  IconMapPin,
+  IconTimelineEvent,
+  IconUsers,
+  IconVideo,
+  type Icon,
+} from '@tabler/icons-react';
+import { useContext, useMemo } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 
+import { useAreas, useShifts } from '../api/hooks';
 import type { UserRole } from '../api/types';
 import { useAuth } from '../auth/useAuth';
-import { vi } from '../i18n/vi';
+import { fmt, vi } from '../i18n/vi';
 import { RealtimeContext } from '../realtime/RealtimeProvider';
+import { currentShiftAndDate } from '../utils/shift';
+import { shortClock } from '../utils/time';
 
-type NavItem = { to: string; label: string; roles?: readonly UserRole[] };
+type NavItem = { to: string; label: string; icon: Icon; roles?: readonly UserRole[] };
 
 const NAV: NavItem[] = [
-  { to: '/', label: vi.nav.overview },
-  { to: '/live', label: vi.nav.live },
-  { to: '/alerts', label: vi.nav.alerts },
-  { to: '/timeline', label: vi.nav.timeline },
-  { to: '/handover', label: vi.nav.handover },
-  { to: '/management', label: vi.nav.management },
-  { to: '/management/users', label: vi.users.title, roles: ['ADMIN'] }, // F35
+  { to: '/', label: vi.nav.overview, icon: IconLayoutDashboard },
+  { to: '/live', label: vi.nav.live, icon: IconVideo },
+  { to: '/alerts', label: vi.nav.alerts, icon: IconBellRinging },
+  { to: '/timeline', label: vi.nav.timeline, icon: IconTimelineEvent },
+  { to: '/handover', label: vi.nav.handover, icon: IconArrowsExchange },
+  { to: '/management', label: vi.nav.management, icon: IconBuildingHospital },
+  { to: '/management/users', label: vi.users.title, icon: IconUsers, roles: ['ADMIN'] }, // F35
 ];
+
+const NAV_WIDTH = 240;
+const NAV_WIDTH_COLLAPSED = 72;
 
 function matches(pathname: string, to: string): boolean {
   if (to === '/') return pathname === '/';
@@ -34,82 +69,220 @@ function isActive(pathname: string, to: string, items: NavItem[]): boolean {
 
 function RealtimeStatus() {
   const status = useContext(RealtimeContext);
-  if (status === 'open') {
-    return (
-      <Badge color="green" variant="dot">
-        {vi.realtime.connected}
-      </Badge>
-    );
-  }
-  if (status === 'connecting') {
-    // Lần kết nối đầu chưa phải "mất kết nối"; đóng lần nào sẽ chuyển sang `reconnecting`.
-    return (
-      <Badge color="gray" variant="dot">
-        {vi.realtime.connecting}
-      </Badge>
-    );
-  }
+  // Lần kết nối đầu chưa phải "mất kết nối"; đóng lần nào sẽ chuyển sang `reconnecting`.
+  const view =
+    status === 'open'
+      ? { tone: 'green', label: vi.realtime.connected }
+      : status === 'connecting'
+        ? { tone: 'gray', label: vi.realtime.connecting }
+        : { tone: 'orange', label: vi.realtime.reconnecting };
   return (
-    <Badge color="orange" variant="light">
-      {vi.realtime.reconnecting}
-    </Badge>
+    <Tooltip label={view.label}>
+      <Group
+        gap={8}
+        wrap="nowrap"
+        data-tone={view.tone}
+        role="status"
+        aria-label={view.label}
+        px={10}
+        py={4}
+        style={{
+          borderRadius: 999,
+          background: 'var(--tone-tint)',
+          color: 'var(--tone-ink)',
+        }}
+      >
+        <Box
+          w={8}
+          h={8}
+          style={{ borderRadius: '50%', background: 'var(--tone)', flex: 'none' }}
+          aria-hidden
+        />
+        <Text size="xs" fw={500} visibleFrom="lg" lineClamp={1} maw={220}>
+          {view.label}
+        </Text>
+      </Group>
+    </Tooltip>
   );
+}
+
+/** Ca trực hiện tại và khu vực (một khu vực thì hiện tên). */
+function ShiftChip() {
+  const shifts = useShifts();
+  const areas = useAreas();
+  const current = useMemo(
+    () => (shifts.data ? currentShiftAndDate(shifts.data, new Date()) : null),
+    [shifts.data],
+  );
+  const activeAreas = areas.data?.filter((a) => a.is_active) ?? [];
+  return (
+    <Group gap="lg" wrap="nowrap" visibleFrom="md">
+      {activeAreas.length === 1 && (
+        <Group gap={6} wrap="nowrap" c="dimmed">
+          <IconMapPin size={18} stroke={1.75} aria-hidden />
+          <Text size="sm" c="var(--pc-ink)">
+            {activeAreas[0].name}
+          </Text>
+        </Group>
+      )}
+      <Group gap={6} wrap="nowrap" c="dimmed">
+        <IconClockHour4 size={18} stroke={1.75} aria-hidden />
+        <Text size="sm" c="var(--pc-ink)" className="pc-num">
+          {current
+            ? fmt(vi.shift.label, {
+                start: shortClock(current.shift.start_time),
+                end: shortClock(current.shift.end_time),
+              })
+            : vi.shift.none}
+        </Text>
+      </Group>
+    </Group>
+  );
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return (parts.at(-1)?.[0] ?? '').toLocaleUpperCase('vi');
 }
 
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const [opened, { toggle, close }] = useDisclosure();
+  const [collapsed, setCollapsed] = useLocalStorage({
+    key: 'postcare.navCollapsed',
+    defaultValue: false,
+  });
   const nav = NAV.filter((n) => !n.roles || (user !== null && n.roles.includes(user.role)));
+  // Trên điện thoại menu là ngăn kéo đầy đủ nhãn; chỉ thu gọn ở màn hình rộng.
+  const mini = collapsed && !opened;
 
   return (
     <AppShell
-      header={{ height: 56 }}
-      navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding="md"
+      header={{ height: 60 }}
+      navbar={{
+        width: mini ? NAV_WIDTH_COLLAPSED : NAV_WIDTH,
+        breakpoint: 'sm',
+        collapsed: { mobile: !opened },
+      }}
+      padding={{ base: 'md', sm: 'lg' }}
     >
       <AppShell.Header className="no-print">
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+        <Group h="100%" px={{ base: 'sm', sm: 'lg' }} justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <Text fw={800} c="teal.8">
-              {vi.app.name}
-            </Text>
-            <Text size="sm" c="dimmed" visibleFrom="md">
-              {vi.app.tagline}
-            </Text>
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label={vi.nav.openMenu}
+            />
+            <Group gap={10} wrap="nowrap">
+              <span
+                className="pc-tile"
+                data-tone="brand"
+                style={{ width: 32, height: 32 }}
+                aria-hidden
+              >
+                <IconHeartbeat size={20} stroke={2} />
+              </span>
+              <Text fw={700} size="lg" style={{ whiteSpace: 'nowrap' }}>
+                {vi.app.name}
+              </Text>
+            </Group>
           </Group>
-          <Group gap="sm" wrap="nowrap">
+          <Group gap="md" wrap="nowrap">
+            <ShiftChip />
             <RealtimeStatus />
             {user && (
-              <Text size="sm">
-                <b>{user.full_name}</b> · {vi.role[user.role]}
-              </Text>
+              <Group
+                gap={10}
+                wrap="nowrap"
+                pl="md"
+                style={{ borderLeft: '1px solid var(--pc-border)' }}
+              >
+                <Avatar color="brand" radius="xl" size={34}>
+                  {initials(user.full_name)}
+                </Avatar>
+                <Text size="sm" lh={1.3} visibleFrom="sm">
+                  <Text span fw={600} size="sm" display="block">
+                    {user.full_name}
+                  </Text>
+                  <Text span c="dimmed" size="xs" display="block">
+                    {vi.role[user.role]}
+                  </Text>
+                </Text>
+                <Tooltip label={vi.auth.logout}>
+                  <ActionIcon size="lg" aria-label={vi.auth.logout} onClick={logout}>
+                    <IconLogout size={20} stroke={1.75} />
+                  </ActionIcon>
+                </Tooltip>
+              </Group>
             )}
-            <Button size="xs" variant="default" onClick={logout}>
-              {vi.auth.logout}
-            </Button>
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar p="xs" className="no-print">
-        <Stack gap={2} justify="space-between" h="100%">
-          <div>
-            {nav.map((n) => (
-              <NavLink
-                key={n.to}
-                component={Link}
-                to={n.to}
-                label={n.label}
-                active={isActive(pathname, n.to, nav)}
-                onClick={close}
-              />
-            ))}
-          </div>
-        </Stack>
+      <AppShell.Navbar p="sm" className="no-print pc-navbar">
+        <AppShell.Section grow component={ScrollArea}>
+          <Stack gap={4}>
+            {nav.map((n) => {
+              const active = isActive(pathname, n.to, nav);
+              const Ico = n.icon;
+              const link = (
+                <NavLink
+                  key={n.to}
+                  component={Link}
+                  to={n.to}
+                  className="pc-nav-link"
+                  label={mini ? undefined : n.label}
+                  aria-label={mini ? n.label : undefined}
+                  leftSection={<Ico size={20} stroke={1.75} />}
+                  active={active}
+                  onClick={close}
+                  styles={
+                    mini
+                      ? { root: { justifyContent: 'center' }, section: { margin: 0 } }
+                      : undefined
+                  }
+                />
+              );
+              return mini ? (
+                <Tooltip key={n.to} label={n.label} position="right">
+                  {link}
+                </Tooltip>
+              ) : (
+                link
+              );
+            })}
+          </Stack>
+        </AppShell.Section>
+        <AppShell.Section visibleFrom="sm">
+          <UnstyledButton
+            onClick={() => setCollapsed((c) => !c)}
+            className="pc-nav-link"
+            aria-label={collapsed ? vi.nav.expand : vi.nav.collapse}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              width: '100%',
+              padding: '8px 12px',
+              justifyContent: mini ? 'center' : 'flex-start',
+            }}
+          >
+            {collapsed ? (
+              <IconLayoutSidebarLeftExpand size={20} stroke={1.75} />
+            ) : (
+              <IconLayoutSidebarLeftCollapse size={20} stroke={1.75} />
+            )}
+            {!mini && <Text size="sm">{vi.nav.collapse}</Text>}
+          </UnstyledButton>
+        </AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main>
-        <Outlet />
+        <Box maw={1440} mx="auto">
+          <Outlet />
+        </Box>
       </AppShell.Main>
     </AppShell>
   );

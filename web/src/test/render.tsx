@@ -8,6 +8,7 @@ import { MemoryRouter } from 'react-router';
 import type { UserOut } from '../api/types';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
 import { RealtimeContext } from '../realtime/status';
+import { theme } from '../theme';
 import type { WsStatus } from '../realtime/wsClient';
 
 export function renderWithProviders(
@@ -29,7 +30,7 @@ export function renderWithProviders(
     ...authOverrides,
   };
   const result = render(
-    <MantineProvider>
+    <MantineProvider theme={theme}>
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[route]}>
           <AuthContext.Provider value={auth}>

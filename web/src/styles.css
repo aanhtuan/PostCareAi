@@ -1,3 +1,290 @@
+/* Token giao diện (F39). Màu khớp với theme.ts. */
+:root {
+  --pc-bg: #ffffff;
+  --pc-surface: #f7f8fa;
+  --pc-border: #e6e8ec;
+  --pc-ink: #1b2430;
+  --pc-muted: #5b6472;
+
+  --pc-brand: #0b7285;
+  --pc-brand-tint: #e6f4f6;
+  --pc-brand-border: #9fd2da;
+
+  --pc-red: #c92a2a;
+  --pc-red-ink: #b42318;
+  --pc-red-tint: #fdeded;
+  --pc-orange: #e8590c;
+  --pc-orange-ink: #9a4a00;
+  --pc-orange-tint: #fff4e5;
+  --pc-green: #2f9e44;
+  --pc-green-ink: #1f7a36;
+  --pc-green-tint: #ebf7ee;
+  --pc-gray: #6b7280;
+  --pc-gray-ink: #4b5563;
+  --pc-gray-tint: #f1f2f4;
+
+  --pc-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --pc-shadow-sm: 0 4px 12px rgba(16, 24, 40, 0.08);
+
+  --pc-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --pc-fast: 150ms;
+  --pc-base: 200ms;
+
+  --mantine-color-body: var(--pc-bg);
+  --mantine-color-text: var(--pc-ink);
+  --mantine-color-dimmed: var(--pc-muted);
+  --mantine-color-default-border: var(--pc-border);
+}
+
+body {
+  color: var(--pc-ink);
+  background: var(--pc-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pc-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tông màu theo nghĩa: dùng chung cho tile icon, dải trạng thái, chip. */
+[data-tone='brand'] {
+  --tone: var(--pc-brand);
+  --tone-ink: var(--pc-brand);
+  --tone-tint: var(--pc-brand-tint);
+}
+[data-tone='red'] {
+  --tone: var(--pc-red);
+  --tone-ink: var(--pc-red-ink);
+  --tone-tint: var(--pc-red-tint);
+}
+[data-tone='orange'] {
+  --tone: var(--pc-orange);
+  --tone-ink: var(--pc-orange-ink);
+  --tone-tint: var(--pc-orange-tint);
+}
+[data-tone='green'] {
+  --tone: var(--pc-green);
+  --tone-ink: var(--pc-green-ink);
+  --tone-tint: var(--pc-green-tint);
+}
+[data-tone='gray'] {
+  --tone: var(--pc-gray);
+  --tone-ink: var(--pc-gray-ink);
+  --tone-tint: var(--pc-gray-tint);
+}
+
+.pc-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--tone-ink);
+  background: var(--tone-tint);
+}
+
+/* Thẻ có dải trạng thái bên trái (thẻ giường, thẻ cảnh báo). */
+.pc-rail {
+  position: relative;
+  overflow: hidden;
+}
+.pc-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone, transparent);
+}
+
+/* Thẻ bấm được: viền teal nhạt, bóng tăng một bậc, nhích 1px. */
+.pc-interactive {
+  cursor: pointer;
+  box-shadow: var(--pc-shadow-xs);
+  transition:
+    border-color var(--pc-base) var(--pc-ease),
+    box-shadow var(--pc-base) var(--pc-ease),
+    transform var(--pc-base) var(--pc-ease);
+}
+.pc-interactive:hover {
+  border-color: var(--pc-brand-border);
+  box-shadow: var(--pc-shadow-sm);
+  transform: translateY(-1px);
+}
+.pc-interactive:active {
+  transform: translateY(0);
+}
+
+/* Cảnh báo mới: viền màu tông hiện lên một lần ~220ms rồi tắt, không lặp, không rung.
+   Phần tử được gắn lại (key mới) mỗi khi có cảnh báo mới. */
+@keyframes pc-ring {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.pc-flash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px var(--tone),
+    0 0 0 4px var(--tone-tint);
+  opacity: 0;
+  animation: pc-ring 240ms var(--pc-ease) 1;
+}
+
+/* Nút và hàng bảng: đổi nền mượt; nút nhấn co nhẹ. */
+.mantine-Button-root,
+.mantine-ActionIcon-root,
+.mantine-NavLink-root,
+.mantine-Table-tr {
+  transition:
+    background-color var(--pc-fast) var(--pc-ease),
+    border-color var(--pc-fast) var(--pc-ease),
+    color var(--pc-fast) var(--pc-ease),
+    transform var(--pc-fast) var(--pc-ease);
+}
+.mantine-Button-root:active:not(:disabled),
+.mantine-ActionIcon-root:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.mantine-Table-tr[data-hover]:hover,
+.mantine-Table-tbody .mantine-Table-tr:hover {
+  background-color: var(--pc-surface);
+}
+
+/* Nút xóa trung tính, chỉ đỏ khi hover. */
+.pc-danger-hover:hover:not(:disabled) {
+  color: var(--pc-red-ink);
+  background-color: var(--pc-red-tint);
+}
+
+/* Focus ring rõ khi dùng bàn phím. */
+:focus-visible {
+  outline: 2px solid var(--pc-brand);
+  outline-offset: 2px;
+}
+
+/* Thông báo nằm dưới header. */
+.mantine-Notifications-root[data-position^='top'] {
+  top: 72px;
+}
+
+/* Sidebar */
+.pc-nav-link {
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--pc-muted);
+}
+.pc-nav-link:hover {
+  background-color: #eef0f3;
+  color: var(--pc-ink);
+}
+.pc-nav-link[data-active] {
+  color: var(--pc-brand);
+  background-color: var(--pc-brand-tint);
+}
+.pc-navbar {
+  background: var(--pc-surface);
+  transition: width var(--pc-base) var(--pc-ease);
+}
+.mantine-AppShell-main {
+  transition: padding-inline-start var(--pc-base) var(--pc-ease);
+}
+
+/* Bảng trong thẻ */
+.pc-table-card {
+  overflow: hidden;
+}
+.pc-table-card thead th {
+  background: var(--pc-surface);
+  color: var(--pc-muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Dải số liệu: một khối chia ô. */
+.pc-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--pc-border);
+  border-radius: 12px;
+  background: var(--pc-bg);
+  box-shadow: var(--pc-shadow-xs);
+}
+.pc-stat-strip > * {
+  padding: 16px 20px;
+}
+.pc-stat-strip > * + * {
+  border-left: 1px solid var(--pc-border);
+}
+@media (max-width: 62em) {
+  .pc-stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc-stat-strip > :nth-child(3) {
+    border-left: 0;
+  }
+  .pc-stat-strip > :nth-child(n + 3) {
+    border-top: 1px solid var(--pc-border);
+  }
+}
+
+/* Dòng thời gian dọc */
+.pc-timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.pc-timeline::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 9px;
+  width: 2px;
+  background: var(--pc-border);
+}
+.pc-timeline-dot {
+  position: absolute;
+  left: -28px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--pc-bg);
+  background: var(--tone-tint);
+  color: var(--tone-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Trang đăng nhập: một vệt gradient teal rất nhạt. */
+.pc-login-bg {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(11, 114, 133, 0.08), transparent 60%),
+    var(--pc-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pc-interactive:hover {
+    transform: none;
+  }
+}
+
 .print-only {
   display: none;
 }
