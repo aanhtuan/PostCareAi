@@ -1,6 +1,7 @@
 // "Kết thúc theo dõi" (F04 R9): luôn hỏi xác nhận trước khi gọi API.
 import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { IconPlayerStop } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { useEndSession } from '../../api/hooks';
@@ -18,7 +19,12 @@ export function EndSessionButton({ session }: { session: SessionOut }) {
   const error = apiErrorMessage(end.error);
   return (
     <>
-      <Button size="xs" color="gray" onClick={() => setOpen(true)}>
+      <Button
+        size="xs"
+        variant="default"
+        leftSection={<IconPlayerStop size={16} stroke={1.75} />}
+        onClick={() => setOpen(true)}
+      >
         {vi.session.end}
       </Button>
       <Modal opened={open} onClose={close} title={vi.session.end}>

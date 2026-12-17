@@ -6,6 +6,7 @@ import { useAuth } from './auth/useAuth';
 import { AppLayout } from './components/AppLayout';
 import { AlertsPage } from './pages/Alerts/AlertsPage';
 import { CameraConfigPage } from './pages/CameraConfig/CameraConfigPage';
+import { CameraWallPage } from './pages/Cameras/CameraWallPage';
 import { HandoverPage } from './pages/Handover/HandoverPage';
 import { LiveViewPage } from './pages/LiveView/LiveViewPage';
 import { FamilyPlaceholder } from './pages/Family/FamilyPlaceholder';
@@ -53,6 +54,7 @@ export function App() {
       <Route element={<Protected />}>
         <Route index element={<OverviewPage />} />
         <Route path="live" element={<LiveViewPage />} />
+        <Route path="monitor" element={<CameraWallPage />} />
         <Route path="beds/:bedId/live" element={<LiveViewPage />} />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="timeline" element={<TimelinePage />} />

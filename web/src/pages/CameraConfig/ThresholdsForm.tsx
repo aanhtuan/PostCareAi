@@ -1,7 +1,10 @@
 // Form ngưỡng chính của camera (F08 R5, R9; HS §5.5; QA#22). Hiện giá trị đang áp dụng và giá trị
 // mặc định bên cạnh. Lưu = thay toàn bộ override: khóa trên form bằng mặc định thì bỏ khỏi override,
 // override của khóa không có trên form được giữ nguyên. "Khôi phục mặc định" gửi `{}` sau khi xác nhận.
-import { Button, Group, Modal, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Group, Modal, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { IconAdjustments } from '@tabler/icons-react';
+
+import { SectionTitle } from '../../components/PageHeader';
 import { useState } from 'react';
 
 import { fmt, vi } from '../../i18n/vi';
@@ -106,7 +109,7 @@ function ThresholdsFormInner({ data, saving = false, onSave, onReset }: Props) {
 
   return (
     <Stack>
-      <Title order={4}>{t.title}</Title>
+      <SectionTitle icon={<IconAdjustments size={20} stroke={1.75} />}>{t.title}</SectionTitle>
       {THRESHOLD_GROUPS.map(({ group, keys }) => (
         <Stack key={group} gap="xs">
           <Text fw={600}>{t.groups[group]}</Text>

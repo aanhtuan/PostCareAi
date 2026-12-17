@@ -1,6 +1,7 @@
 // Mục "Khu vực" trong Quản lý (F37 R13): mã, tên, số giường, trạng thái; ADMIN thêm/sửa/xóa
 // mềm/khôi phục (QA#36). Xóa khu vực còn giường đang dùng → API trả 409, hiện `message`.
 import { Table } from '@mantine/core';
+import { IconMapPin } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { useAreas } from '../../api/hooks';
@@ -25,8 +26,13 @@ export function AreasTab({ isAdmin, showDeleted }: Props) {
   const [toDelete, setToDelete] = useState<DeleteTarget | null>(null);
 
   return (
-    <Section title={vi.area.title} canAdd={isAdmin} onAdd={() => setForm({ item: null })}>
-      <Table striped>
+    <Section
+      title={vi.area.title}
+      icon={<IconMapPin size={20} stroke={1.75} />}
+      canAdd={isAdmin}
+      onAdd={() => setForm({ item: null })}
+    >
+      <Table>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{vi.area.code}</Table.Th>

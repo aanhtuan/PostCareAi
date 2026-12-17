@@ -16,9 +16,11 @@
     "check-api-types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts --check"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@mantine/core": "^8.3.18",
     "@mantine/hooks": "^8.3.18",
     "@mantine/notifications": "^8.3.18",
+    "@tabler/icons-react": "^3.59.0",
     "@tanstack/react-query": "^5.104.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

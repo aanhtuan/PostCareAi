@@ -137,7 +137,7 @@ describe('AlertsPage', () => {
   });
 
   it('keeps unresolved alerts on top', async () => {
-    // API (F19 R9) đã sắp chưa xử lý trước; trang giữ nguyên thứ tự, không sắp lại.
+    // API (F19 R9) đã sắp chưa xử lý trước; trang giữ nhóm trạng thái đó (F39 R6).
     serve([
       makeAlert(1, { bed: { id: 1, code: 'A01' } }),
       acknowledged(2, { bed: { id: 2, code: 'A02' } }),
@@ -150,6 +150,25 @@ describe('AlertsPage', () => {
       'Giường A02 ',
       'Giường A05 ',
     ]);
+  });
+
+  it('within a status group, high priority comes before medium (F39 R6)', async () => {
+    serve([
+      makeAlert(1, {
+        bed: { id: 1, code: 'A01' },
+        event: {
+          id: 101,
+          code: 'SIT_UP',
+          priority: 'MEDIUM',
+          occurred_at: '2026-10-12T07:50:00Z',
+          observation_quality: 'GOOD',
+        },
+      }),
+      makeAlert(2, { bed: { id: 2, code: 'A02' } }),
+    ]);
+    renderPage();
+    await cardTitle(/^Giường A01 - /);
+    expect(cards().map((c) => c?.slice(0, 11))).toEqual(['Giường A02 ', 'Giường A01 ']);
   });
 
   it('resolved without outcome shows Chưa ghi kết quả', async () => {
@@ -216,9 +235,11 @@ describe('AlertsPage', () => {
     const medium = (await cardTitle(/^Giường A04 - /)).closest('[data-priority]');
     expect(high).toHaveAttribute('data-priority', 'HIGH');
     expect(medium).toHaveAttribute('data-priority', 'MEDIUM');
-    // Ưu tiên cao: viền đỏ đậm; Cần chú ý: viền thường.
-    expect(high?.getAttribute('style')).toContain('--mantine-color-red-6');
-    expect(medium?.getAttribute('style') ?? '').not.toContain('--mantine-color-red-6');
+    // Ưu tiên cao: viền đỏ đậm; Cần chú ý: viền thường (F39: đánh dấu bằng data-highlight).
+    expect(high).toHaveAttribute('data-highlight', 'high');
+    expect(high?.getAttribute('style')).toContain('--pc-red');
+    expect(medium).not.toHaveAttribute('data-highlight');
+    expect(medium?.getAttribute('style') ?? '').not.toContain('--pc-red');
   });
 
   it('detail dialog shows people, outcome and links without technical values', async () => {

@@ -193,7 +193,8 @@ describe('ManagementPage', () => {
   it('lists beds with camera and current patient', async () => {
     setup(nurse);
     const row = await bedRow('A01');
-    expect(within(row).getByText('Camera A01 · Camera hoạt động')).toBeInTheDocument();
+    expect(within(row).getByText('Camera A01')).toBeInTheDocument();
+    expect(within(row).getByText('Camera hoạt động')).toBeInTheDocument();
     expect(within(row).getByText('BN-001')).toBeInTheDocument();
     const row2 = await bedRow('A02');
     expect(within(row2).getByText('Chưa gắn camera')).toBeInTheDocument();

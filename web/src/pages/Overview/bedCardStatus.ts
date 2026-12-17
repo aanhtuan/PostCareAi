@@ -1,5 +1,5 @@
 // Ánh xạ trạng thái thẻ giường theo A12 (qa-decisions.md), hàm thuần để test riêng (F21 R2).
-import type { BodyState } from '../../api/types';
+import type { BodyState, Priority } from '../../api/types';
 
 export type BedCardStatus = 'NOT_MONITORED' | 'NEW_ALERT' | 'PAUSED' | 'NEEDS_CHECK' | 'MONITORING';
 
@@ -35,10 +35,39 @@ export function bedCardStatus(input: BedCardInput): BedCardStatus {
   return 'MONITORING';
 }
 
-export const CARD_COLOR: Record<BedCardStatus, string> = {
-  NOT_MONITORED: 'gray',
-  NEW_ALERT: 'red',
-  PAUSED: 'gray',
-  NEEDS_CHECK: 'yellow',
-  MONITORING: 'teal',
+/** Tông màu thẻ (F39): cảnh báo mới đỏ nếu có ưu tiên cao, còn lại cam. */
+export function bedCardTone(
+  status: BedCardStatus,
+  maxPriority: Priority | null | undefined,
+): 'red' | 'orange' | 'green' | 'gray' {
+  if (status === 'NEW_ALERT') return maxPriority === 'HIGH' ? 'red' : 'orange';
+  if (status === 'NEEDS_CHECK') return 'orange';
+  if (status === 'MONITORING') return 'green';
+  return 'gray';
+}
+
+const STATUS_RANK: Record<BedCardStatus, number> = {
+  NEW_ALERT: 1,
+  NEEDS_CHECK: 2,
+  MONITORING: 3,
+  PAUSED: 4,
+  NOT_MONITORED: 5,
 };
+
+/**
+ * Thứ tự thẻ giường theo mức cần chú ý (F39 R5): cảnh báo mới ưu tiên cao → cảnh báo mới →
+ * cần kiểm tra → đang theo dõi → tạm dừng → chưa theo dõi; cùng nhóm theo mã giường.
+ */
+export function sortBedsByAttention<T extends { code: string }>(
+  beds: T[],
+  rank: (bed: T) => { status: BedCardStatus; maxPriority: Priority | null | undefined },
+): T[] {
+  const key = (b: T) => {
+    const { status, maxPriority } = rank(b);
+    if (status === 'NEW_ALERT' && maxPriority === 'HIGH') return 0;
+    return STATUS_RANK[status];
+  };
+  return [...beds].sort(
+    (a, b) => key(a) - key(b) || a.code.localeCompare(b.code, 'vi', { numeric: true }),
+  );
+}
