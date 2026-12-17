@@ -54,7 +54,8 @@ FPS giảm khoảng 5 %, trong giới hạn 10 %. Scorer phải chạy dự đo�
 
 ## 5. Quyết định
 
-- **Mặc định giữ `mode: "off"`.** Tiêu chí R8 chỉ cho đổi sang `rule_or_ml` khi recall tăng mà cảnh báo sai trên ADL không vượt 4,27 + 1,0 = 5,27/giờ, tức tối đa 1 cảnh báo sai trên 88 clip. Không cấu hình `rule_or_ml` nào đạt: ít nhất 2 cảnh báo sai (8,55/giờ).
+- **Cập nhật 17/12/2026: người dùng chọn mặc định `mode: "ml"`** (ngưỡng 0,97 / 0,25 s), lệch khỏi tiêu chí R8 đã đặt trước (R8 chỉ xét đổi sang `rule_or_ml`). Ở cấu hình này `ml` không thêm cảnh báo sai so với luật trên dev, nhưng **bỏ luật C1–C5**: lần ngã luật bắt được mà model không bắt sẽ không cảnh báo. F29 vẫn báo cáo cả `off` và `ml`.
+- *(Đánh giá ban đầu, trước quyết định trên)* Đề xuất giữ `mode: "off"`. Tiêu chí R8 chỉ cho đổi sang `rule_or_ml` khi recall tăng mà cảnh báo sai trên ADL không vượt 4,27 + 1,0 = 5,27/giờ, tức tối đa 1 cảnh báo sai trên 88 clip. Không cấu hình `rule_or_ml` nào đạt: ít nhất 2 cảnh báo sai (8,55/giờ).
 - **Ngưỡng khi bật: `threshold: 0.97`, `min_duration_s: 0.25`.** Đây là cấu hình duy nhất giữ FP/giờ ADL bằng luật (1 cảnh báo sai) mà recall vẫn tăng từ 0,19 lên 0,33, precision 0,97, độ trễ trung vị giảm từ 2,8 s xuống 1,1 s. Dùng khi demo bằng `--ml-mode ml`.
 - Nếu chấp nhận thêm 2 cảnh báo sai trên 14 phút clip sinh hoạt, `ml` 0,9 / 0,25 s cho recall 0,61 (gấp 3 lần luật). Đây là lựa chọn của người dùng, không đổi mặc định.
 

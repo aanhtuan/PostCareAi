@@ -10,7 +10,7 @@ Cập nhật theo [update-progress.md](../ai/workflows/update-progress.md). Th�
 
 ## Đang làm
 
-**F40 Bộ phân loại chuyển động học từ điểm mốc** (`feat/F40-landmark-classifier`, In Review 17/12/2026; spec [F40](../03-features/F40-landmark-movement-classifier.md)):
+**F40 Bộ phân loại chuyển động học từ điểm mốc** (`feat/F40-landmark-classifier`, Done 17/12/2026, merge vào `main` chưa review theo yêu cầu người dùng; spec [F40](../03-features/F40-landmark-movement-classifier.md)):
 
 - [x] Tài liệu quyết định (QA#39, ADR-0011) và spec có kế hoạch triển khai
 - [x] Thêm scikit-learn, ranh giới import-linter cho `postcare.ml`
@@ -21,7 +21,8 @@ Cập nhật theo [update-progress.md](../ai/workflows/update-progress.md). Th�
 - [x] Scorer, tích hợp worker/replay/eval (AC5)
 - [x] Đánh giá out-of-fold, chốt mặc định, báo cáo (AC6)
 - [x] Tài liệu đi kèm, `make check` (AC7)
-- [ ] Review (nên dùng phiên/agent khác), rồi merge vào `main`; F29 chạy tập test với model đã đóng băng
+- [x] Đổi mặc định sang `ml` và merge vào `main` (yêu cầu người dùng 17/12/2026)
+- [ ] Review F40 theo review.md (còn nợ); F29 chạy tập test với model đã đóng băng
 
 **Trạng thái bàn giao (cập nhật 20/11/2026, sau khi gộp commit F07 từ máy khác).** `main` = 32 feature Done (F00–F23, F25–F28, F31, F35, F37) + hiệu chỉnh ngưỡng dev. Mọi nhánh dưới đây đã push lên GitHub.
 

@@ -101,7 +101,7 @@ Chạy **lần đánh giá chính thức** trên tập test với ngưỡng **đ
 
 > Ghi kết quả kiểm chứng thủ công, kết quả review, ngày hoàn thành, điều người sau cần biết.
 
-- **Từ F40 (2026-12-17):** khi chạy tập test, dùng model F40 đã đóng băng: `models/movement_clf.joblib` sha256 `69354a52e83d6ba7a3cb7c0405f5a17adaffaaf7999a14e9ead4311aa9d1827d` (tái tạo được bằng `make ml-dataset` + `make ml-train` với `random_state = 0`) và `abnormal_movement.ml` trong `engine.default.yaml` (`threshold 0.97`, `min_duration_s 0.25`). Báo cáo **cả** `--ml-mode off` (mặc định) và `--ml-mode ml`, mỗi chế độ chạy một lần, ghi `config_hash` và `ml_model_sha256` trong `run.json`. Không chỉnh ngưỡng sau khi xem kết quả test. Số liệu dev: [movement-classifier-2026-12-17.md](../04-guides/movement-classifier-2026-12-17.md).
+- **Từ F40 (2026-12-17):** khi chạy tập test, dùng model F40 đã đóng băng: `models/movement_clf.joblib` sha256 `69354a52e83d6ba7a3cb7c0405f5a17adaffaaf7999a14e9ead4311aa9d1827d` (tái tạo được bằng `make ml-dataset` + `make ml-train` với `random_state = 0`) và `abnormal_movement.ml` trong `engine.default.yaml` (`threshold 0.97`, `min_duration_s 0.25`). Báo cáo **cả** `--ml-mode off` (luật) và `--ml-mode ml` (mặc định từ 17/12/2026), mỗi chế độ chạy một lần, ghi `config_hash` và `ml_model_sha256` trong `run.json`. Không chỉnh ngưỡng sau khi xem kết quả test. Số liệu dev: [movement-classifier-2026-12-17.md](../04-guides/movement-classifier-2026-12-17.md).
 
 ## 11. Definition of Done
 

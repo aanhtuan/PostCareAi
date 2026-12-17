@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | F40 |
-| Trạng thái | In Review |
+| Trạng thái | Done (chưa review, theo yêu cầu người dùng) |
 | Ưu tiên | Sau MVP |
 | Milestone | Sau MVP (phải xong và đóng băng model **trước** khi F29 chạy tập test) |
 | Ước lượng | 2–4 phiên |
@@ -137,7 +137,8 @@ Model pose và face **vẫn pretrained, không đổi trọng số** (ADR-0003).
   - AC6: [movement-classifier-2026-12-17.md](../04-guides/movement-classifier-2026-12-17.md).
 - Kết quả dev, out-of-fold:
   - HistGradientBoosting được chọn, PR-AUC 0,71.
-  - Không cấu hình `rule_or_ml` nào đạt tiêu chí R8, nên mặc định giữ `mode: "off"`.
+  - Không cấu hình `rule_or_ml` nào đạt tiêu chí R8, nên đề xuất ban đầu là giữ `mode: "off"`.
+  - **Quyết định người dùng (17/12/2026): đổi mặc định sang `mode: "ml"` và merge vào `main` không chờ review.** Lệch khỏi R8 (R8 chỉ cho đổi sang `rule_or_ml`). Hệ quả: luật C1–C5 không phát ở cấu hình mặc định. Thiếu file model thì worker/replay/eval dừng với hướng dẫn; test luật và fixture hồi quy chạy với `ml.mode = off` (fixture không có `movement_score`). Review theo review.md vẫn còn nợ.
   - Ngưỡng khi bật là 0,97 / 0,25 s: recall 0,19 → 0,33, precision 0,97, FP/giờ ADL bằng luật.
 - Hiệu năng (R9): FPS giảm khoảng 5 %. Điều kiện là scorer dự đoán 1 luồng OpenMP qua `threadpoolctl`; để mặc định đa luồng thì FPS giảm 17 %.
 - Lệch so với kế hoạch:

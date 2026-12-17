@@ -2,6 +2,19 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 (4) – Claude Code (Opus) – F40: mặc định `ml`, merge vào `main`
+
+- **Đã làm:**
+  - Theo yêu cầu người dùng: `abnormal_movement.ml.mode` mặc định `"ml"` (ngưỡng 0,97 / 0,25 s). Lệch khỏi tiêu chí R8, đã ghi ở spec F40 mục 10, báo cáo movement-classifier, QA#39.
+  - Test luật engine (`tests/engine/builders.default_config`, `test_rules_movement.cfg`) và fixture hồi quy (`replay/fixtures.py`) chạy với `ml.mode = off`, vì fixture không có `movement_score`. Test CLI replay/eval truyền `--ml-mode off`. Đã kiểm tra khi không có file model (như CI): các test này qua.
+  - Dừng review F40 giữa chừng theo yêu cầu người dùng; merge vào `main` local, chưa push.
+- **Đang dở:** review F40 theo review.md còn nợ.
+- **Bước tiếp theo:**
+  - `/review F40` (có thể trên `main`).
+  - Push `main` khi người dùng xác nhận.
+  - Máy demo cần `models/movement_clf.joblib`. Tạo lại: `postcare eval --split dev --runs-dir runs/eval-dev-pose`, `make ml-dataset`, `make ml-train`. Hoặc chạy với `--ml-mode off`.
+- **Blocker:** không.
+
 ## 2026-12-17 (3) – Claude Code (Opus) – F40: scorer, tích hợp, đánh giá out-of-fold, chốt cấu hình
 
 - **Đã làm:**
