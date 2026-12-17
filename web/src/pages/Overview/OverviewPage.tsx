@@ -75,6 +75,9 @@ function AttentionEvents({ alerts }: { alerts: AlertOut[] }) {
                 wrap="nowrap"
                 align="flex-start"
                 py="sm"
+                px="xs"
+                mx={-8}
+                className="pc-row-hover"
                 style={i > 0 ? { borderTop: '1px solid var(--pc-border)' } : undefined}
               >
                 <span

@@ -114,7 +114,63 @@ body {
   transform: translateY(0);
 }
 
-/* Cảnh báo mới: viền màu tông hiện lên một lần ~220ms rồi tắt, không lặp, không rung.
+/* Thẻ giường: nền gradient xanh nhạt; hover thì lớp sáng hiện lên (chuyển opacity, không đổi
+   gradient trực tiếp). Lớp sáng nằm sau nội dung nhờ isolation + z-index âm. */
+.pc-bed-card {
+  isolation: isolate;
+  background: linear-gradient(160deg, #eaf5f8 0%, #f6fbfc 45%, #ffffff 100%);
+}
+.pc-bed-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.95), transparent 60%),
+    linear-gradient(160deg, #cfe9f0 0%, #e8f6f9 50%, #ffffff 100%);
+  opacity: 0;
+  transition: opacity var(--pc-base) var(--pc-ease);
+}
+.pc-bed-card:hover::after,
+.pc-bed-card:focus-visible::after {
+  opacity: 1;
+}
+.pc-bed-card .pc-tile {
+  transition: background-color var(--pc-base) var(--pc-ease);
+}
+.pc-bed-card:hover .pc-tile[data-tone='gray'] {
+  background-color: #e7eaee;
+}
+.pc-bed-card:hover {
+  box-shadow: 0 6px 18px rgba(11, 114, 133, 0.12);
+}
+
+/* Thẻ có thao tác bên trong (thẻ cảnh báo, khối danh sách): chỉ bóng tăng một bậc. */
+.pc-hover-shadow {
+  transition: box-shadow var(--pc-base) var(--pc-ease);
+}
+.pc-hover-shadow:hover {
+  box-shadow: var(--pc-shadow-sm);
+}
+
+/* Hàng trong danh sách có thể thao tác: nền sáng nhẹ. */
+.pc-row-hover {
+  border-radius: 8px;
+  transition: background-color var(--pc-fast) var(--pc-ease);
+}
+.pc-row-hover:hover {
+  background-color: var(--pc-surface);
+}
+
+/* Nút viền trung tính: hover viền và chữ màu chính nhạt. */
+.mantine-Button-root[data-variant='default']:hover:not(:disabled):not(.pc-danger-hover) {
+  border-color: var(--pc-brand-border);
+  color: var(--pc-brand);
+  background-color: var(--pc-brand-tint);
+}
+
+/* Cảnh báo mới: viền màu tông hiện lên một lần ~200ms rồi tắt, không lặp, không rung.
    Phần tử được gắn lại (key mới) mỗi khi có cảnh báo mới. */
 @keyframes pc-ring {
   0% {
@@ -136,7 +192,7 @@ body {
     inset 0 0 0 2px var(--tone),
     0 0 0 4px var(--tone-tint);
   opacity: 0;
-  animation: pc-ring 240ms var(--pc-ease) 1;
+  animation: pc-ring 200ms var(--pc-ease) 1;
 }
 
 /* Nút và hàng bảng: đổi nền mượt; nút nhấn co nhẹ. */

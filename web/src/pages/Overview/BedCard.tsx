@@ -45,7 +45,7 @@ export function BedCard({ bed }: { bed: OverviewBedOut }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') open();
       }}
-      className="pc-interactive pc-rail"
+      className="pc-interactive pc-rail pc-bed-card"
       data-tone={tone}
       data-status={status}
       style={
