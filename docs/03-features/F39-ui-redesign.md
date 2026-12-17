@@ -62,7 +62,7 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 - [x] **AC4.** Hiệu ứng tắt khi `prefers-reduced-motion`; focus ring hiện khi dùng bàn phím. — *Kiểm chứng:* `styles.css` (khối `prefers-reduced-motion`, `:focus-visible`).
 - [x] **AC6.** Giám sát camera theo R8. — *Kiểm chứng:* `CameraWallPage.test.tsx` (khung chờ, chỉ giường có camera, ưu tiên cao trước và có đánh dấu, tạm dừng không mở luồng, lọc, tối đa 4 luồng mỗi trang, trạng thái rỗng); ảnh chụp `ui-screens/after-v2/` (ghi chú bàn giao).
 - [x] **AC7.** Chuyển động theo R9, tắt khi giảm chuyển động. — *Kiểm chứng:* `Skeletons.tsx`, `styles.css` (`.pc-page`, `.pc-stagger`, `.pc-skel`, khối `prefers-reduced-motion`).
-- [ ] **AC5.** `make check` xanh, test hành vi cũ vẫn qua. — *Kiểm chứng:* `make check`.
+- [x] **AC5.** `make check` xanh, test hành vi cũ vẫn qua. — *Kiểm chứng:* `make check`.
 
 ## 6. Kế hoạch test
 
