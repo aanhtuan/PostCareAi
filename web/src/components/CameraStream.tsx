@@ -78,7 +78,7 @@ export function CameraStream({
           aspectRatio: '16 / 9',
           width: '100%',
           borderRadius: 12,
-          background: '#1e2733',
+          background: 'linear-gradient(160deg, #13233a, #0f1b2b)',
         }}
         data-testid="camera-offline"
       >

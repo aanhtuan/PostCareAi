@@ -26,10 +26,11 @@ export function AlertCard({ alert, onDetail, isNew = false }: Props) {
       data-priority={alert.event.priority}
       data-tone={open ? tone : 'gray'}
       data-highlight={high ? 'high' : undefined}
-      className={open ? 'pc-rail pc-hover-shadow' : 'pc-hover-shadow'}
-      bg={open ? undefined : 'var(--pc-surface)'}
-      style={high ? { borderColor: 'var(--pc-red)' } : undefined}
-      pl={open ? 20 : undefined}
+      data-open={open}
+      data-new={isNew || undefined}
+      className="pc-soft-edge pc-alert-card"
+      style={high ? { '--tone': 'var(--pc-red)' } : undefined}
+      pl={open ? 22 : undefined}
     >
       {isNew && <span className="pc-flash-ring" aria-hidden />}
       <Group gap="md" wrap="nowrap" align="flex-start">

@@ -22,6 +22,7 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 - Bộ icon cho menu, thẻ số liệu, trạng thái, nút hành động; trạng thái rỗng / lỗi / đang tải có icon.
 - AppLayout (sidebar thu gọn được, header) và mọi trang: Tổng quan, Theo dõi trực tiếp, Cảnh báo, Lịch sử, Bàn giao ca, Quản lý, Người dùng, Cấu hình camera, Người nhà, Đăng nhập.
 - Responsive tablet và điện thoại.
+- Màn hình Giám sát camera (R8) và chuyển động giao diện (R9), thêm theo yêu cầu người dùng 2026-12-17.
 
 **Ngoài phạm vi**
 - Đổi API, kiểu dữ liệu, logic cảnh báo, quyền.
@@ -29,14 +30,16 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 
 ## 3. Yêu cầu chi tiết
 
-- **R1.** Nền trắng, vùng phụ #F7F8FA, viền #E6E8EC; một màu chính teal #0B7285; màu trạng thái chỉ khi có nghĩa (đỏ ưu tiên cao, cam cần chú ý, xanh lá ổn/đã xử lý, xám mất kết nối/không đủ dữ liệu). Tương phản chữ đạt WCAG AA. *(Yêu cầu người dùng)*
-  - Ngoại lệ: thẻ giường ở Tổng quan có khung viền gradient xanh nhạt (#9FD2DA ↔ #E6F4F6) và nền xanh rất nhạt; khi hover viền đậm, sáng hơn (#43A3B4) kèm quầng xanh nhẹ, 200ms. Khung không tô đỏ theo mức ưu tiên; mức ưu tiên đọc qua badge. Hàng sự kiện, thẻ cảnh báo và nút mặc định có hover nhẹ (nền, bóng hoặc viền). *(Yêu cầu người dùng, 2026-12-17)*
+- **R1.** Tông "xanh bầu trời trong": nền trắng ánh xanh #F7FBFF có vài vệt xanh rất nhạt cố định; thẻ là nền trắng bán trong suốt (74%) nhìn xuyên thấy nền; chỉ header, sidebar, dải số liệu, hộp thoại, menu thả xuống có `backdrop-filter` blur 16px (không blur thẻ trong danh sách: mỗi phần tử blur là một lớp đồ hoạ, 100 thẻ cảnh báo làm Chrome vẽ chớp); màu chính xanh bầu trời #0369A1, hover và quầng sáng dùng #38BDF8. Màu trạng thái tươi, nền phớt trong suốt, chữ dùng sắc đậm (đỏ #B91C1C, cam #9A4A00, xanh lá #047857, xám #475569); chỉ dùng khi có nghĩa. Tương phản chữ đạt WCAG AA. *(Yêu cầu người dùng; đổi từ teal sang xanh bầu trời theo yêu cầu 2026-12-17)*
+  - Viền mềm (`.pc-soft-edge`): khung gradient mảnh vẽ bằng mask, bo 16px, bóng cùng tông; hover đổi viền sang xanh bầu trời sáng kèm quầng xanh, 200ms. Thẻ giường dùng nền xanh trong suốt, không tô đỏ khung (mức ưu tiên đọc qua badge). Thẻ cảnh báo: nền phớt màu tông, viền gradient cùng tông (đậm hơn khi ưu tiên cao), vạch nhấn bo tròn phát sáng nhẹ thay cho dải cứng; đã xử lý thì nền xám trong. *(Yêu cầu người dùng, 2026-12-17)*
 - **R2.** Font Be Vietnam Pro tự host; badge chữ thường; giờ và số đếm dùng chữ số đều cột. *(Yêu cầu người dùng; giả định: tự host để demo trong LAN không cần internet)*
 - **R3.** Icon `@tabler/icons-react` stroke 1.75, cỡ 18–20. *(Yêu cầu người dùng)*
 - **R4.** Hiệu ứng 150–200ms ease-out, chỉ opacity / màu / bóng / transform nhỏ; cảnh báo mới nhấn mạnh một lần ~200ms; tôn trọng `prefers-reduced-motion`; focus ring rõ. *(Yêu cầu người dùng)*
 - **R5.** Tổng quan: dải số liệu (giường đang theo dõi, cảnh báo chờ, đã tiếp nhận, mất kết nối) tính từ dữ liệu `/overview` sẵn có; thẻ giường xếp theo mức cần chú ý (cảnh báo mới ưu tiên cao → cảnh báo mới → cần kiểm tra → đang theo dõi → tạm dừng → chưa theo dõi; cùng nhóm theo mã giường). *(Yêu cầu người dùng; người dùng duyệt 2026-12-17)*
 - **R6.** Cảnh báo: chia nhóm theo trạng thái (thứ tự API trả về), trong nhóm ưu tiên cao trước rồi mới nhất trước; chỉ sắp lại phía client trong trang đã tải. *(Yêu cầu người dùng; người dùng duyệt 2026-12-17)*
 - **R7.** Text UI vẫn chỉ nằm trong `web/src/i18n/vi.ts`, không từ cấm, không hiện mã nội bộ. *(AGENTS.md)*
+- **R8.** Màn hình "Giám sát camera" (`/monitor`, mục menu riêng): lưới hình ảnh trực tiếp của mọi camera đang gắn với giường, xếp theo mức cần chú ý như R5; mỗi khung có mã giường, tên camera, chip "Trực tiếp" hoặc mất kết nối, trạng thái cơ thể (hoặc không theo dõi / tạm dừng thu hình), số cảnh báo chờ; khung có cảnh báo ưu tiên cao có quầng đỏ. Lọc Tất cả / Đang kết nối / Mất kết nối; dải số liệu (đang kết nối, mất kết nối, giường có cảnh báo chờ). Bấm khung mở Theo dõi trực tiếp. Chỉ dùng `/overview` và stream MJPEG sẵn có, không thêm API. Mỗi trang tối đa 4 luồng *(giả định: trình duyệt chỉ mở ~6 kết nối HTTP/1.1 tới một máy chủ, quá số này yêu cầu API khác bị chặn)*; tạm dừng thu hình hoặc mất kết nối thì không mở luồng, hiện khung báo. *(Yêu cầu người dùng, 2026-12-17)*
+- **R9.** Chuyển động: khung chờ (skeleton) đúng bố cục khi tải trang Tổng quan, Theo dõi trực tiếp, Giám sát camera, Cấu hình camera và danh sách Cảnh báo / Lịch sử / Bàn giao (có nhãn ẩn "Đang tải…"); chuyển trang mờ dần + trượt 8px 320ms; thẻ trong lưới hiện lần lượt cách 60ms (tối đa 8 bậc); hộp thoại mở kiểu "pop" 220ms. Chỉ CSS, không thêm thư viện; tắt khi `prefers-reduced-motion` và khi in. *(Yêu cầu người dùng, 2026-12-17)*
 
 ## 4. Thiết kế liên quan
 
@@ -57,6 +60,8 @@ Làm giao diện web chuyên nghiệp, sáng, dễ quét mắt cho điều dư�
 - [x] **AC2.** Tổng quan có dải số liệu và thẻ giường xếp theo R5. — *Kiểm chứng:* test `bedCardStatus.test.ts` (`sortBedsByAttention`, `bedCardTone`), `OverviewPage.test.tsx`.
 - [x] **AC3.** Cảnh báo xếp theo R6. — *Kiểm chứng:* test `sortAlerts.test.ts`, `AlertsPage.test.tsx` (ưu tiên cao trước trong cùng nhóm).
 - [x] **AC4.** Hiệu ứng tắt khi `prefers-reduced-motion`; focus ring hiện khi dùng bàn phím. — *Kiểm chứng:* `styles.css` (khối `prefers-reduced-motion`, `:focus-visible`).
+- [x] **AC6.** Giám sát camera theo R8. — *Kiểm chứng:* `CameraWallPage.test.tsx` (khung chờ, chỉ giường có camera, ưu tiên cao trước và có đánh dấu, tạm dừng không mở luồng, lọc, tối đa 4 luồng mỗi trang, trạng thái rỗng); ảnh chụp `ui-screens/after-v2/` (ghi chú bàn giao).
+- [x] **AC7.** Chuyển động theo R9, tắt khi giảm chuyển động. — *Kiểm chứng:* `Skeletons.tsx`, `styles.css` (`.pc-page`, `.pc-stagger`, `.pc-skel`, khối `prefers-reduced-motion`).
 - [ ] **AC5.** `make check` xanh, test hành vi cũ vẫn qua. — *Kiểm chứng:* `make check`.
 
 ## 6. Kế hoạch test

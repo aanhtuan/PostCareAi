@@ -20,6 +20,7 @@ import {
   IconClockHour4,
   IconHeartbeat,
   IconLayoutDashboard,
+  IconLayoutGrid,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconLogout,
@@ -45,6 +46,7 @@ type NavItem = { to: string; label: string; icon: Icon; roles?: readonly UserRol
 const NAV: NavItem[] = [
   { to: '/', label: vi.nav.overview, icon: IconLayoutDashboard },
   { to: '/live', label: vi.nav.live, icon: IconVideo },
+  { to: '/monitor', label: vi.nav.cameras, icon: IconLayoutGrid },
   { to: '/alerts', label: vi.nav.alerts, icon: IconBellRinging },
   { to: '/timeline', label: vi.nav.timeline, icon: IconTimelineEvent },
   { to: '/handover', label: vi.nav.handover, icon: IconArrowsExchange },
@@ -280,7 +282,8 @@ export function AppLayout() {
         </AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main>
-        <Box maw={1440} mx="auto">
+        {/* Chuyển trang: gắn lại khối theo đường dẫn (bỏ số id để đổi giường không chạy lại hiệu ứng). */}
+        <Box maw={1440} mx="auto" className="pc-page" key={pathname.replace(/\/\d+/g, '/:id')}>
           <Outlet />
         </Box>
       </AppShell.Main>

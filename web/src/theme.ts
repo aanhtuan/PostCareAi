@@ -15,25 +15,25 @@ import {
   type MantineColorsTuple,
 } from '@mantine/core';
 
-/** Teal y tế: shade 7 = #0B7285 (tương phản 5.6:1 trên nền trắng). */
+/** Xanh bầu trời: shade 7 = #0369A1 (tương phản 5.9:1 trên nền trắng); shade 4 #38BDF8 cho hover. */
 const brand: MantineColorsTuple = [
-  '#e6f4f6',
-  '#cde8ec',
-  '#9fd2da',
-  '#6cb9c6',
-  '#43a3b4',
-  '#2a93a6',
-  '#1a8396',
-  '#0b7285',
-  '#0a6372',
-  '#08515e',
+  '#f0f9ff',
+  '#e0f2fe',
+  '#bae6fd',
+  '#7dd3fc',
+  '#38bdf8',
+  '#0ea5e9',
+  '#0284c7',
+  '#0369a1',
+  '#075985',
+  '#0c4a6e',
 ];
 
 export const theme = createTheme({
   primaryColor: 'brand',
   primaryShade: 7,
   colors: { brand },
-  black: '#1B2430',
+  black: '#142235',
   fontFamily: "'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif",
   fontFamilyMonospace: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
   fontSizes: { xs: '12px', sm: '13px', md: '14px', lg: '16px', xl: '20px' },
@@ -49,25 +49,25 @@ export const theme = createTheme({
       h5: { fontSize: '14px', lineHeight: '1.4' },
     },
   },
-  radius: { xs: '4px', sm: '6px', md: '8px', lg: '10px', xl: '12px' },
-  defaultRadius: 'sm',
+  radius: { xs: '4px', sm: '8px', md: '10px', lg: '14px', xl: '18px' },
+  defaultRadius: 'md',
   spacing: { xs: '8px', sm: '12px', md: '16px', lg: '24px', xl: '32px' },
   shadows: {
-    xs: '0 1px 2px rgba(16, 24, 40, 0.05)',
-    sm: '0 4px 12px rgba(16, 24, 40, 0.08)',
-    md: '0 12px 32px rgba(16, 24, 40, 0.12)',
-    lg: '0 16px 40px rgba(16, 24, 40, 0.14)',
-    xl: '0 24px 56px rgba(16, 24, 40, 0.16)',
+    xs: '0 1px 2px rgba(15, 42, 74, 0.05)',
+    sm: '0 6px 18px rgba(15, 42, 74, 0.08)',
+    md: '0 12px 32px rgba(15, 42, 74, 0.12)',
+    lg: '0 16px 40px rgba(15, 42, 74, 0.14)',
+    xl: '0 24px 56px rgba(15, 42, 74, 0.16)',
   },
   focusRing: 'auto',
   cursorType: 'pointer',
   components: {
     Badge: Badge.extend({
-      defaultProps: { radius: 'sm', variant: 'light', size: 'md' },
+      defaultProps: { radius: 'xl', variant: 'light', size: 'md' },
       styles: { root: { textTransform: 'none', letterSpacing: 0, fontWeight: 500 } },
     }),
     Button: Button.extend({
-      defaultProps: { radius: 'sm' },
+      defaultProps: { radius: 'md' },
       styles: { root: { fontWeight: 500 } },
     }),
     ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'subtle', color: 'gray' } }),
@@ -76,14 +76,23 @@ export const theme = createTheme({
     }),
     Paper: Paper.extend({ defaultProps: { radius: 'lg' } }),
     Modal: Modal.extend({
-      defaultProps: { radius: 'xl', centered: true, overlayProps: { backgroundOpacity: 0.35 } },
+      defaultProps: {
+        radius: 'xl',
+        centered: true,
+        overlayProps: { backgroundOpacity: 0.25, blur: 3 },
+        transitionProps: {
+          transition: 'pop',
+          duration: 220,
+          timingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        },
+      },
     }),
     NavLink: NavLink.extend({ defaultProps: { variant: 'light' } }),
     Table: Table.extend({
       defaultProps: { verticalSpacing: 'sm', horizontalSpacing: 'md', highlightOnHover: true },
     }),
-    Tabs: Tabs.extend({ defaultProps: { radius: 'sm' } }),
-    SegmentedControl: SegmentedControl.extend({ defaultProps: { radius: 'sm' } }),
+    Tabs: Tabs.extend({ defaultProps: { radius: 'md' } }),
+    SegmentedControl: SegmentedControl.extend({ defaultProps: { radius: 'md' } }),
     Tooltip: Tooltip.extend({ defaultProps: { openDelay: 300, withArrow: true } }),
   },
 });

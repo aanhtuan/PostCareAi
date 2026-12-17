@@ -13,7 +13,8 @@ import { useAlerts, useEvents, useOverview } from '../../api/hooks';
 import type { AlertOut, EventOut, OverviewBedOut, ShiftOut } from '../../api/types';
 import { AlertActions } from '../../components/AlertActions';
 import { AlertStatusBadge, PriorityBadge } from '../../components/Badges';
-import { EmptyState, ErrorState, LoadingState } from '../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../components/EmptyState';
+import { OverviewSkeleton } from '../../components/Skeletons';
 import { PageHeader, SectionTitle } from '../../components/PageHeader';
 import { StatStrip } from '../../components/StatStrip';
 import { EVENT_ICON, PRIORITY_TONE } from '../../components/tone';
@@ -157,7 +158,7 @@ export function OverviewPage() {
   const attention = useAlerts({ status: ['PENDING', 'ACKNOWLEDGED'], limit: 20 });
   const recent = useEvents({ limit: RECENT_LIMIT });
 
-  if (overview.isPending) return <LoadingState label={vi.common.loading} />;
+  if (overview.isPending) return <OverviewSkeleton />;
   if (overview.isError && !overview.data) return <ErrorState message={vi.common.loadError} />;
   const data = overview.data;
   const beds = data?.beds ?? [];
@@ -189,7 +190,7 @@ export function OverviewPage() {
       <Stack gap="sm">
         <Title order={3}>{vi.overview.bedsTitle}</Title>
         {sorted.length ? (
-          <SimpleGrid cols={{ base: 1, sm: 2, xl: 3 }} spacing="lg">
+          <SimpleGrid cols={{ base: 1, sm: 2, xl: 3 }} spacing="lg" className="pc-stagger">
             {sorted.map((b) => (
               <BedCard key={b.bed_id} bed={b} />
             ))}

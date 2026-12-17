@@ -14,6 +14,7 @@ import {
 } from '../../api/hooks';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState, LoadingState } from '../../components/EmptyState';
+import { LiveSkeleton } from '../../components/Skeletons';
 import { PageHeader, SectionTitle } from '../../components/PageHeader';
 import { fmt, vi } from '../../i18n/vi';
 import { apiErrorMessage } from '../Management/errorMessage';
@@ -44,7 +45,7 @@ export function CameraConfigPage() {
   const saveRoi = useSaveRoi(cameraId);
   const saveThresholds = useSaveThresholds(cameraId);
 
-  if (camera.isPending) return <LoadingState label={vi.common.loading} />;
+  if (camera.isPending) return <LiveSkeleton />;
   if (!camera.data) return <ErrorState message={vi.common.loadError} />;
   const cam = camera.data;
   const requiresRoi = cam.observation_profile === 'BED_MONITORING';

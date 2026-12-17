@@ -45,7 +45,8 @@ export function BedCard({ bed }: { bed: OverviewBedOut }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') open();
       }}
-      className="pc-interactive pc-bed-card"
+      className="pc-soft-edge pc-bed-card"
+      style={{ cursor: 'pointer' }}
       data-tone={tone}
       data-status={status}
     >

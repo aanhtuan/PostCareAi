@@ -31,8 +31,9 @@ import { useBeds, useSessions, useTimeline, type TimelineFilter } from '../../ap
 import { PRIORITIES, type Priority, type TimelineItemOut } from '../../api/types';
 import { AlertActions } from '../../components/AlertActions';
 import { AlertStatusBadge, OutcomeText, PriorityBadge } from '../../components/Badges';
-import { EmptyState, LoadingState } from '../../components/EmptyState';
+import { EmptyState } from '../../components/EmptyState';
 import { PageHeader } from '../../components/PageHeader';
+import { ListSkeleton } from '../../components/Skeletons';
 import { EVENT_ICON, PRIORITY_TONE, type Tone } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
 import { bedOptionLabel } from '../../utils/bedLabel';
@@ -254,7 +255,7 @@ export function TimelinePage() {
       </Card>
       <Card>
         {timeline.isPending && filter ? (
-          <LoadingState label={vi.common.loading} />
+          <ListSkeleton rows={3} />
         ) : items.length === 0 ? (
           <EmptyState icon={IconHistory} message={vi.timeline.empty} hint={vi.timeline.emptyHint} />
         ) : (

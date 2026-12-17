@@ -19,7 +19,8 @@ import type { CameraStatus } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
 import { ToneBadge } from '../../components/Badges';
 import { CameraStream } from '../../components/CameraStream';
-import { EmptyState, LoadingState } from '../../components/EmptyState';
+import { EmptyState } from '../../components/EmptyState';
+import { LiveSkeleton } from '../../components/Skeletons';
 import { PageHeader } from '../../components/PageHeader';
 import { BODY_STATE_ICON, CAMERA_ICON, CAMERA_TONE, type Tone } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
@@ -62,7 +63,7 @@ export function LiveViewPage() {
   if (ready) setConnection(null);
   const waiting = connecting && !ready;
 
-  if (overview.isPending) return <LoadingState label={vi.common.loading} />;
+  if (overview.isPending) return <LiveSkeleton />;
   // Ưu tiên trạng thái từ chi tiết camera (mới hơn), rồi tới tổng quan.
   const cameraStatus: CameraStatus | null = bed?.camera
     ? (cameraDetail.data?.status ?? bed.camera.status)

@@ -59,7 +59,7 @@ export function AlertStatusBadge({ status }: { status: AlertStatus }) {
       variant="dot"
       color={ALERT_STATUS_TONE[status]}
       c="var(--pc-ink)"
-      styles={{ root: { borderColor: 'var(--pc-border)', background: '#fff' } }}
+      styles={{ root: { borderColor: 'var(--pc-border)', background: 'rgba(255, 255, 255, 0.6)' } }}
     >
       {vi.alertStatus[status]}
     </Badge>

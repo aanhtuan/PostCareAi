@@ -8,7 +8,11 @@ export type StatItem = { label: string; value: number; icon: Icon; tone: Tone };
 /** Dải số liệu: một khối chia ô, mỗi ô có tile icon pastel (F39). */
 export function StatStrip({ items }: { items: StatItem[] }) {
   return (
-    <div className="pc-stat-strip" role="list">
+    <div
+      className="pc-stat-strip"
+      role="list"
+      style={{ '--pc-stat-cols': items.length } as React.CSSProperties}
+    >
       {items.map(({ label, value, icon: Ico, tone }) => (
         <Group key={label} gap="sm" wrap="nowrap" role="listitem" aria-label={`${label}: ${value}`}>
           <span className="pc-tile pc-stat-tile" data-tone={tone} aria-hidden>

@@ -24,8 +24,9 @@ import { useMemo, useState } from 'react';
 import { useHandover, useShifts, type HandoverFilter } from '../../api/hooks';
 import type { EventCode } from '../../api/types';
 import { AlertStatusBadge, PriorityBadge } from '../../components/Badges';
-import { EmptyState, ErrorState, LoadingState } from '../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../components/EmptyState';
 import { PageHeader, SectionTitle } from '../../components/PageHeader';
+import { ListSkeleton } from '../../components/Skeletons';
 import { fmt, vi } from '../../i18n/vi';
 import {
   formatDate,
@@ -153,7 +154,7 @@ export function HandoverPage() {
           })}
         </Text>
         {handover.isPending && filter ? (
-          <LoadingState label={vi.common.loading} />
+          <ListSkeleton rows={3} />
         ) : handover.isError ? (
           <ErrorState message={handover.error.message} />
         ) : data ? (

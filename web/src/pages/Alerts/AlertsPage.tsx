@@ -13,8 +13,9 @@ import {
 } from '../../api/types';
 import { AlertCard } from '../../components/AlertCard';
 import { AlertDetailModal } from '../../components/AlertDetailModal';
-import { EmptyState, LoadingState } from '../../components/EmptyState';
+import { EmptyState } from '../../components/EmptyState';
 import { PageHeader } from '../../components/PageHeader';
+import { ListSkeleton } from '../../components/Skeletons';
 import { ALERT_STATUS_TONE } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
 import { bedOptionLabel } from '../../utils/bedLabel';
@@ -27,7 +28,7 @@ function AlertList({ items, onDetail }: { items: AlertOut[]; onDetail: (id: numb
   return (
     <Stack gap="lg">
       {groupAlerts(items).map((g) => (
-        <Stack key={g.status} gap="sm">
+        <Stack key={g.status} gap="sm" className="pc-stagger">
           <Group gap="xs" data-tone={ALERT_STATUS_TONE[g.status]}>
             <span
               style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--tone)' }}
@@ -153,7 +154,7 @@ export function AlertsPage() {
         </Group>
       </Card>
       {alerts.isPending ? (
-        <LoadingState label={vi.common.loading} />
+        <ListSkeleton rows={3} />
       ) : items.length === 0 ? (
         <Card>
           <EmptyState

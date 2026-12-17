@@ -1,5 +1,5 @@
 // Ánh xạ trạng thái → tông màu và icon (F39). Màu chỉ mang nghĩa: đỏ ưu tiên cao, cam cần chú ý,
-// xanh lá ổn/đã xử lý, xám mất kết nối/không đủ dữ liệu quan sát, teal là màu chính.
+// xanh lá ổn/đã xử lý, xám mất kết nối/không đủ dữ liệu quan sát, xanh bầu trời là màu chính.
 import {
   IconActivity,
   IconAlertTriangle,
