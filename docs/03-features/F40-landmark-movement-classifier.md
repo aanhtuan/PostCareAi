@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | F40 |
-| Trạng thái | Planned |
+| Trạng thái | In Review |
 | Ưu tiên | Sau MVP |
 | Milestone | Sau MVP (phải xong và đóng băng model **trước** khi F29 chạy tập test) |
 | Ước lượng | 2–4 phiên |
@@ -76,13 +76,13 @@ Model pose và face **vẫn pretrained, không đổi trọng số** (ADR-0003).
 
 ## 5. Acceptance criteria
 
-- [ ] **AC1.** `postcare ml dataset` dựng cửa sổ và nhãn theo R1–R3; từ chối `split=test`; cùng đầu vào cho cùng file đầu ra. — *Kiểm chứng:* test `test_window_labels_from_truth`, `test_ambiguous_windows_dropped`, `test_rejects_test_split`, `test_groups_keep_cameras_of_same_take_together`, `test_dataset_deterministic`.
-- [ ] **AC2.** Đặc trưng theo R4: thuần numpy, xác định, chịu được thiếu điểm mốc và mất người. — *Kiểm chứng:* test `test_features_scale_invariant`, `test_features_handle_missing_keypoints`, `test_fast_drop_then_lost_feature`, `test_features_deterministic`.
-- [ ] **AC3.** `postcare ml train` so sánh ≥ 3 thuật toán bằng kiểm định chéo theo nhóm, lưu model + metadata theo R5; chạy lại với cùng dữ liệu cho cùng dự đoán. — *Kiểm chứng:* test `test_train_reproducible_on_synthetic`, `test_metadata_has_feature_order_and_hashes`; chạy thật trên dev, ghi bảng vào báo cáo.
-- [ ] **AC4.** Engine phát `ABNORMAL_MOVEMENT` từ điểm model theo R6–R7, có ca âm tính. — *Kiểm chứng:* test `test_ml_score_held_emits_event`, `test_ml_score_short_spike_no_event`, `test_ml_mode_off_ignores_score`, `test_no_observation_does_not_use_stale_score`, `test_ml_and_rule_share_debounce`; import-linter xanh.
-- [ ] **AC5.** Worker, replay và eval dùng được model theo `--ml-mode`; replay từ observations tính lại điểm giống hệt khi chạy video. — *Kiểm chứng:* test `test_scorer_deterministic`, `test_replay_observations_ml_matches_video_path` (fixture GMDCSA24 S1 Fall/12), `test_missing_model_file_clear_error`.
-- [ ] **AC6.** Báo cáo out-of-fold trên dev cho `off`, `ml`, `rule_or_ml` theo R8, có quyết định giá trị mặc định kèm lý do; đo FPS theo R9. — *Kiểm chứng:* `docs/04-guides/movement-classifier-<ngày>.md`.
-- [ ] **AC7.** Tài liệu theo R10 đã cập nhật; `make check` xanh. — *Kiểm chứng:* `make check`.
+- [x] **AC1.** `postcare ml dataset` dựng cửa sổ và nhãn theo R1–R3; từ chối `split=test`; cùng đầu vào cho cùng file đầu ra. — *Kiểm chứng:* test `test_window_labels_from_truth`, `test_ambiguous_windows_dropped`, `test_rejects_test_split`, `test_groups_keep_cameras_of_same_take_together`, `test_dataset_deterministic`.
+- [x] **AC2.** Đặc trưng theo R4: thuần numpy, xác định, chịu được thiếu điểm mốc và mất người. — *Kiểm chứng:* test `test_features_scale_invariant`, `test_features_handle_missing_keypoints`, `test_fast_drop_then_lost_feature`, `test_features_deterministic`.
+- [x] **AC3.** `postcare ml train` so sánh ≥ 3 thuật toán bằng kiểm định chéo theo nhóm, lưu model + metadata theo R5; chạy lại với cùng dữ liệu cho cùng dự đoán. — *Kiểm chứng:* test `test_train_reproducible_on_synthetic`, `test_metadata_has_feature_order_and_hashes`; chạy thật trên dev, ghi bảng vào báo cáo.
+- [x] **AC4.** Engine phát `ABNORMAL_MOVEMENT` từ điểm model theo R6–R7, có ca âm tính. — *Kiểm chứng:* test `test_ml_score_held_emits_event`, `test_ml_score_short_spike_no_event`, `test_ml_mode_off_ignores_score`, `test_no_observation_does_not_use_stale_score`, `test_ml_and_rule_share_debounce`; import-linter xanh.
+- [x] **AC5.** Worker, replay và eval dùng được model theo `--ml-mode`; replay từ observations tính lại điểm giống hệt khi chạy video. — *Kiểm chứng:* test `test_scorer_deterministic`, `test_replay_observations_ml_matches_video_path` (fixture GMDCSA24 S1 Fall/12), `test_missing_model_file_clear_error`.
+- [x] **AC6.** Báo cáo out-of-fold trên dev cho `off`, `ml`, `rule_or_ml` theo R8, có quyết định giá trị mặc định kèm lý do; đo FPS theo R9. — *Kiểm chứng:* `docs/04-guides/movement-classifier-<ngày>.md`.
+- [x] **AC7.** Tài liệu theo R10 đã cập nhật; `make check` xanh. — *Kiểm chứng:* `make check`.
 
 ## 6. Kế hoạch test
 
@@ -128,6 +128,23 @@ Model pose và face **vẫn pretrained, không đổi trọng số** (ADR-0003).
 ## 10. Ghi chú bàn giao
 
 > Ghi kết quả kiểm chứng thủ công, kết quả review, ngày hoàn thành, điều người sau cần biết.
+
+**2026-12-17 (Claude Code), chờ review.**
+- Bằng chứng AC:
+  - AC1–AC3: `server/tests/ml/test_dataset.py`, `test_features.py`, `test_train.py`.
+  - AC4: `server/tests/engine/test_movement_ml.py`; import-linter có thêm `engine-no-ml-libs`, `ml-boundary`.
+  - AC5: `server/tests/ml/test_scorer.py`, gồm replay từ video và từ observations ra file giống hệt trên fixture GMDCSA24 S1 Fall/12, và thiếu model báo "make ml-train".
+  - AC6: [movement-classifier-2026-12-17.md](../04-guides/movement-classifier-2026-12-17.md).
+- Kết quả dev, out-of-fold:
+  - HistGradientBoosting được chọn, PR-AUC 0,71.
+  - Không cấu hình `rule_or_ml` nào đạt tiêu chí R8, nên mặc định giữ `mode: "off"`.
+  - Ngưỡng khi bật là 0,97 / 0,25 s: recall 0,19 → 0,33, precision 0,97, FP/giờ ADL bằng luật.
+- Hiệu năng (R9): FPS giảm khoảng 5 %. Điều kiện là scorer dự đoán 1 luồng OpenMP qua `threadpoolctl`; để mặc định đa luồng thì FPS giảm 17 %.
+- Lệch so với kế hoạch:
+  - Contract `ml-boundary` chỉ cấm `api`/`db`/`domain`/fastapi/sqlalchemy như mục 4. `postcare.ml` được import engine, vì `cv-eval` chạy engine qua replay.
+  - Mức ML bắt đầu đoạn ở khung `GOOD`. Khung mất người vẫn tính nếu có điểm mới của chính khung đó *(giả định, event-engine.md mục 5)*.
+- `postcare workers` (nhiều camera) chưa truyền `--ml-mode`. Dùng `postcare worker --ml-mode ml` cho từng camera.
+- Cho F29: chạy tập test một lần với model sha256 `69354a52e83d…` và `config_hash` của cả `off` lẫn `ml` (đã ghi trong spec F29 mục 10).
 
 ## 11. Definition of Done
 

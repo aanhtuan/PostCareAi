@@ -21,6 +21,7 @@ FrameObservation
   persons: list[PersonPose]       # 0..num_poses
   face: FaceObservation | None    # chỉ có khi adapter face chạy (F25)
   source_ok: bool
+  movement_score: float | None    # F40: xác suất chuyển động bất thường của bộ phân loại; None = chế độ ML tắt / chưa đủ cửa sổ (không ghi vào JSONL)
 
 PersonPose
   keypoints: dict[KeypointName, Keypoint]   # tên trung lập với model: nose, left_shoulder, right_hip, left_ankle…
@@ -152,6 +153,12 @@ Nguồn sự thật trong code là `postcare/schemas/events.py`. Bảng dưới 
   2. Có dấu hiệu → một "chuyển động"; mẫu "trước" = `ref` của frame có nhiều dấu hiệu nhất. Hết dấu hiệu liên tục `hold_after_s` → chấm C1–C5 với vị trí **cuối**: C1 vận tốc đi xuống lớn nhất; C2, C3 so vị trí/góc thân cuối với mẫu "trước" (nhiễu nhảy rồi quay về không tính); C4 `hip_y / chiều cao khung hình` ≥ `final_low_position_ratio`; C5 trung vị tốc độ mẫu vận động trong khoảng giữ < `activity.low_threshold`. Đủ `min_conditions` **và** có ít nhất một điều kiện hạ thấp (C1 hoặc C4) → phát *(giả định, chốt 18/11/2026)*; `explanation.lowering_required = true`.
   3. `occurred_at_ms` = mẫu đầu trong cửa sổ có tốc độ hông ≥ `hip_drop_speed_torso_per_s` (không có thì frame đầu có dấu hiệu); `detected_at_ms` = lúc chấm (≈ `window_s + hold_after_s` sau khi hết chuyển động). Chuyển động còn đang chờ (chưa đủ `hold_after_s`) khi luồng kết thúc thì **không** được chấm, không phát sự kiện. `explanation`: `conditions_met` (`hip_drop_speed`, `displacement`, `trunk_angle_change`, `final_low_position`, `still_after`), giá trị đo từng điều kiện, `min_conditions`, `window_s`, `hold_after_s`, `held_ms`.
   4. Điều kiện hạ thấp bắt buộc để đứng dậy nhanh từ sàn rồi đứng yên (C2 + C3 + C5) hoặc đi rồi dừng không cảnh báo (HS §8.1 "chuyển động nhanh xuống nệm"; ADR-0009). Giới hạn còn lại: C4 là vị trí tuyệt đối trong khung, nên đi rồi dừng khi hông đã ở thấp trong khung (≥ `final_low_position_ratio`) vẫn có thể đủ điều kiện; ngưỡng C4 cần đặt theo góc camera. Trên clip thật C5 hiếm khi thỏa với `low_threshold = 0,02` (nhiễu tĩnh ~0,02–0,07): xem F23 mục 10. Từ hiệu chỉnh dev 18/11/2026 (`window_s` 1,0, `hold_after_s` 1,0, C4 0,75; [calibration-2026-11-18.md](../04-guides/calibration-2026-11-18.md)), khoảng giữ bằng `activity.sample_interval_s` nên C5 còn thấy đuôi chuyển động và càng khó thỏa.
+- `ABNORMAL_MOVEMENT` từ bộ phân loại trên điểm mốc (F40, ADR-0011), bật bằng `abnormal_movement.ml.mode` (`off` mặc định | `ml` | `rule_or_ml`):
+  1. Worker/replay (`postcare.ml.scorer`, ngoài engine) tính `movement_score` cho cửa sổ `window_s` của model kết thúc ở mỗi khung, trên người có khung bao lớn nhất, rồi gắn vào `FrameObservation`. Engine không import scikit-learn.
+  2. Điểm của chính khung ≥ `ml.threshold` liên tục ≥ `ml.min_duration_s` → phát (HIGH). Mỗi đoạn điểm cao liên tục phát tối đa một lần. Khung không có điểm hoặc điểm dưới ngưỡng cắt đoạn: không dùng lại điểm cũ.
+  3. Đoạn chỉ được **bắt đầu** ở khung `GOOD` của người mục tiêu hiện tại; đổi mục tiêu → bắt đầu lại. Đã bắt đầu thì khung mất người vẫn tính nếu có điểm mới của chính khung đó, vì model học cả dấu hiệu "hạ nhanh rồi mất người" (MediaPipe hay mất người nằm sàn) *(giả định F40)*. Không bao giờ sinh `OUT_OF_BED` hay trạng thái nào từ điểm này.
+  4. `occurred_at_ms` = khung đầu đoạn; `explanation`: `rule_id = movement.abnormal_movement.ml`, `detector = "ml"`, `mode`, `movement_score` (cao nhất trong đoạn), `threshold`, `min_duration_s`, `held_ms`.
+  5. `mode = ml`: luật C1–C5 vẫn chạy nhưng không phát; `rule_or_ml`: cả hai, chung debounce.
 - Mọi mã vận động qua cùng `Debouncer` với rule cơ thể.
 
 **Sự kiện quan sát (F17, `engine/rules/observation.py`)** *(giả định)*:
@@ -245,8 +252,8 @@ abnormal_movement:
   ml:                               # bộ phân loại trên điểm mốc (F40; ADR-0011)
     mode: "off"                     # "off" | "ml" | "rule_or_ml"; để trong ngoặc kép (YAML hiểu off là false)
     model_path: models/movement_clf.joblib
-    threshold: 0.5                  # xác suất; chọn lại bằng postcare ml cv-eval (F40 R8)
-    min_duration_s: 0.5             # điểm ≥ threshold liên tục bấy lâu mới phát
+    threshold: 0.97                 # cv-eval dev 17/12/2026: cấu hình duy nhất giữ FP/giờ ADL bằng luật (F40 R8)
+    min_duration_s: 0.25            # điểm ≥ threshold liên tục bấy lâu mới phát
 face:
   enabled: true                    # tắt để đo FPS hoặc khi thu hẹp M3 (F25)
   min_head_box_px: 80              # A05

@@ -132,6 +132,18 @@ uv run postcare eval --split dev --video-id stock_pexels_8090735 --limit 20   # 
    - điều kiện camera;
    - phần cứng.
 
+### 6.1. Bộ phân loại chuyển động (F40): đánh giá out-of-fold trên dev
+
+Model học từ chính tập dev, nên không được chấm bằng model đã thấy video đó. Quy trình:
+
+1. `postcare eval --split dev --runs-dir runs/eval-dev-pose` (một lần, pose thật) để có `observations.jsonl`.
+2. `make ml-dataset` → `data/ml/movement-dev.npz`; `make ml-train` → `models/movement_clf.joblib` + `.json` (gán nhóm vào fold bằng `GroupKFold`, lưu trong metadata).
+3. `postcare ml cv-eval`: với mỗi fold, huấn luyện lại thuật toán đã chọn trên các nhóm khác rồi chấm điểm video của fold; video không thuộc nhóm huấn luyện nào (clip stock) dùng model đầy đủ. Sau đó chạy engine trên observation đã chấm cho `off` và các cặp (`mode`, `threshold`, `min_duration_s`), chấm theo §5. Kết quả: `runs/ml/cv-eval/cv-eval.json`.
+4. Chọn chế độ và ngưỡng theo F40 R8 (recall tăng, cảnh báo sai `ABNORMAL_MOVEMENT` mỗi giờ trên clip sinh hoạt không vượt mức của luật cộng 1,0/giờ), ghi vào `engine.default.yaml` và báo cáo `docs/04-guides/movement-classifier-<ngày>.md`.
+5. Đóng băng model (sha256 trong metadata) cùng `config_hash` trước khi chạy tập test ở F29. Chạy F29 báo cáo cả `off` và chế độ đã chọn.
+
+`postcare replay`, `postcare eval`, `postcare worker` nhận `--ml-mode off|ml|rule_or_ml` để ghi đè cấu hình; `run.json` ghi `ml_mode` và `ml_model_sha256`.
+
 ## 7. Mẫu báo cáo (`reports/eval-<split>-<date>.local.md`)
 
 `postcare eval` sinh đủ các mục dưới đây, thêm bảng "Theo nguồn dữ liệu và code" (ghi nguồn nhãn, §8).

@@ -2,6 +2,18 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 (3) – Claude Code (Opus) – F40: scorer, tích hợp, đánh giá out-of-fold, chốt cấu hình
+
+- **Đã làm:**
+  - `make ml-dataset` (180 video, 3 237 cửa sổ, 460 dương, 72 nhóm). `make ml-train`: HistGradientBoosting được chọn, PR-AUC 0,71 (LR 0,58, RF 0,68).
+  - `ml/scorer.py` (1 luồng OpenMP); `--ml-mode` cho `replay`, `eval`, `worker`; `run.json` ghi `ml_mode`, `ml_model_sha256`.
+  - `ml/cv_eval.py` + `postcare ml cv-eval`: 33 cấu hình out-of-fold.
+  - Quyết định theo R8: mặc định `mode: "off"`; ngưỡng khi bật 0,97 / 0,25 s (recall 0,19 → 0,33, FP/giờ ADL bằng luật). FPS giảm ~5 %.
+  - Báo cáo `docs/04-guides/movement-classifier-2026-12-17.md`; cập nhật event-engine.md, evaluation.md §6.1, tech-stack.md, pitch-and-evidence.md, DEMO-SCRIPT.md, F29 mục 10, spec F40 (In Review).
+- **Đang dở:** chưa review.
+- **Bước tiếp theo:** `/review F40` ở phiên hoặc agent khác. Nếu Đạt: merge `feat/F40-landmark-classifier` vào `main`, `make check`, push khi người dùng xác nhận. F29 chạy tập test với model đã đóng băng.
+- **Blocker:** không. Lưu ý: chạy hai lượt pytest cùng lúc làm vỡ test DB; luôn chạy một lượt.
+
 ## 2026-12-17 (2) – Claude Code (Opus) – F40: code đặc trưng, dataset, train, nhánh ML trong engine (đang dở)
 
 - **Đã làm:**
@@ -9,7 +21,7 @@ Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](..
   - `postcare/ml/features.py` (23 đặc trưng, thuần numpy), `ml/dataset.py`, `ml/train.py` (LR/RF/HGB, GroupKFold, PR-AUC, model + metadata có sha256); CLI `postcare ml dataset|train`; `make ml-dataset`, `make ml-train` (+ dev.ps1). Test `tests/ml/` xanh.
   - `FrameObservation.movement_score` (không ghi khi None); khối `abnormal_movement.ml` trong `engine.default.yaml` + event-engine.md §6 (mặc định `"off"`); nhánh ML trong `engine/rules/movement.py`; test `tests/engine/test_movement_ml.py` xanh.
   - Đã sinh observations dev cho 189 video: `runs/eval-dev-pose/` (không commit).
-- **Đang dở:** phần train và engine ML đã commit ở commit WIP cuối phiên; chưa chạy hết `make check` sau khi đổi engine.
+- **Đang dở:** phần train và engine ML đã commit ở commit WIP cuối phiên; chưa chạy hết `make check` sau khi đổi engine (đã xong ở phiên (3)).
 - **Bước tiếp theo:**
   - `cd server && uv run pytest -q -m "not vision"` rồi `make check`.
   - `make ml-dataset` → `make ml-train` (ghi bảng PR-AUC).

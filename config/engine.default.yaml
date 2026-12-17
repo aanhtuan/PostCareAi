@@ -56,8 +56,8 @@ abnormal_movement:
   ml:                               # bộ phân loại trên điểm mốc (F40; ADR-0011)
     mode: "off"                     # "off" | "ml" | "rule_or_ml"; để trong ngoặc kép (YAML hiểu off là false)
     model_path: models/movement_clf.joblib
-    threshold: 0.5                  # xác suất; chọn lại bằng postcare ml cv-eval (F40 R8)
-    min_duration_s: 0.5             # điểm ≥ threshold liên tục bấy lâu mới phát
+    threshold: 0.97                 # cv-eval dev 17/12/2026: cấu hình duy nhất giữ FP/giờ ADL bằng luật (F40 R8)
+    min_duration_s: 0.25            # điểm ≥ threshold liên tục bấy lâu mới phát
 face:
   enabled: true                    # tắt để đo FPS hoặc khi thu hẹp M3 (F25)
   min_head_box_px: 80              # A05

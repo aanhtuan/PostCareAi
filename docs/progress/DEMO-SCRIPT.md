@@ -161,7 +161,7 @@ Lưu ý: ngưỡng nheo mắt và mắt đóng khá nhạy. Mắt mở bình th�
 | Câu hỏi | Trả lời ngắn |
 |---|---|
 | Có phải video dựng sẵn kết quả không? | Không. Clip chỉ là đầu vào, có thể đổi clip bất kỳ ngay tại chỗ. Khung xương vẽ realtime. Webcam là trực tiếp, giám khảo có thể tự thử |
-| Dùng model gì, có train không? | MediaPipe Pose (33 điểm) và Face Landmarker (478 điểm, 52 blendshape), pretrained, không train. Phần nhóm làm là engine sự kiện theo thời gian và quy trình cảnh báo |
+| Dùng model gì, có train không? | MediaPipe Pose (33 điểm) và Face Landmarker (478 điểm, 52 blendshape) pretrained, không train lại. Nhóm **có** tự huấn luyện một bộ phân loại nhẹ trên chuỗi điểm mốc để nhận biết chuyển động bất thường (F40): kiểm định chéo theo nhóm trên dev, PR-AUC 0,71; ngưỡng 0,97 nâng recall từ 0,19 lên 0,33 không thêm cảnh báo sai. Mặc định tắt, bật bằng `--ml-mode ml`; số liệu tập test chưa có. Phần còn lại nhóm làm là engine sự kiện theo thời gian và quy trình cảnh báo |
 | Sao không báo rời giường trên webcam? | Rời giường cần camera thấy trọn giường, thân và sàn. Góc laptop không đủ, nên hệ thống trả "Không đủ dữ liệu quan sát" thay vì đoán |
 | Độ chính xác bao nhiêu? | Chỉ nêu số đã đo trên tập dev, ghi rõ nguồn dữ liệu và mẫu số ([calibration-2026-11-18.md](../04-guides/calibration-2026-11-18.md)). Chưa có số lâm sàng |
 | Có nhận diện ai không? | Không. Không nhận diện danh tính, không lưu video, mặt được làm mờ khi hiển thị |
