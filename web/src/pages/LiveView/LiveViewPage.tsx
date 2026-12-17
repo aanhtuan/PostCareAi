@@ -1,28 +1,27 @@
 // "Theo dõi trực tiếp" (F07; PDF §9.1): ảnh camera qua MJPEG (đã render theo chế độ hiển thị
 // trong worker, F28), Bed ROI vẽ đè, chế độ hiển thị, trạng thái camera và phiên. Trạng thái cập nhật realtime qua WebSocket (F21 AC5: `bed.state`,
 // `event.created`, `camera.status`); polling 2 s chỉ là đường dự phòng khi mất WebSocket.
+import { Alert, Button, Card, Divider, Grid, Group, Select, Stack, Text } from '@mantine/core';
 import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Center,
-  Divider,
-  Grid,
-  Group,
-  Loader,
-  Select,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+  IconBed,
+  IconClockHour4,
+  IconPlugConnected,
+  IconPolygon,
+  IconUser,
+  IconVideo,
+  IconVideoOff,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { useCameraDetail, useOverview } from '../../api/hooks';
 import type { CameraStatus } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { ToneBadge } from '../../components/Badges';
 import { CameraStream } from '../../components/CameraStream';
+import { EmptyState, LoadingState } from '../../components/EmptyState';
+import { PageHeader } from '../../components/PageHeader';
+import { BODY_STATE_ICON, CAMERA_ICON, CAMERA_TONE, type Tone } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
 import { formatTime } from '../../utils/time';
 import { CameraForm } from '../Management/CameraForm';
@@ -31,12 +30,6 @@ import { LiveJournal } from './LiveJournal';
 import { ObservationDetails } from './ObservationDetails';
 
 const POLL_MS = 2000; // giả định F07 R5; chỉ khi WebSocket không mở (F21)
-
-const STATUS_COLOR: Record<CameraStatus, string> = {
-  ONLINE: 'green',
-  OFFLINE: 'red',
-  UNKNOWN: 'gray',
-};
 
 export function LiveViewPage() {
   const { bedId } = useParams();
@@ -69,7 +62,7 @@ export function LiveViewPage() {
   if (ready) setConnection(null);
   const waiting = connecting && !ready;
 
-  if (overview.isPending) return <Loader />;
+  if (overview.isPending) return <LoadingState label={vi.common.loading} />;
   // Ưu tiên trạng thái từ chi tiết camera (mới hơn), rồi tới tổng quan.
   const cameraStatus: CameraStatus | null = bed?.camera
     ? (cameraDetail.data?.status ?? bed.camera.status)
@@ -88,6 +81,10 @@ export function LiveViewPage() {
         : vi.live.noState
       : undefined;
   const bodyState = state?.body_state ?? 'NO_OBSERVATION';
+  const camTone: Tone = waiting ? 'orange' : cameraStatus ? CAMERA_TONE[cameraStatus] : 'gray';
+  const CamIcon = cameraStatus ? CAMERA_ICON[cameraStatus] : IconVideoOff;
+  const BodyIcon = BODY_STATE_ICON[bodyState];
+  const bodyTone: Tone = bodyState === 'NO_OBSERVATION' ? (state ? 'orange' : 'gray') : 'brand';
   const statusText = waiting
     ? vi.live.waitingForCamera
     : cameraStatus
@@ -95,37 +92,43 @@ export function LiveViewPage() {
       : vi.camera.notAssigned;
 
   return (
-    <Stack>
-      <Group justify="space-between">
-        <Title order={2}>{vi.live.title}</Title>
-        <Select
-          label={vi.live.chooseBed}
-          data={beds.map((b) => ({
-            value: String(b.bed_id),
-            label: fmt(vi.bed.title, { code: b.code }),
-          }))}
-          value={selectedId ? String(selectedId) : null}
-          onChange={(v) => v && navigate(`/beds/${v}/live`)}
-          allowDeselect={false}
-          w={200}
-        />
-      </Group>
+    <Stack gap="lg">
+      <PageHeader
+        title={vi.live.title}
+        actions={
+          <Select
+            label={vi.live.chooseBed}
+            data={beds.map((b) => ({
+              value: String(b.bed_id),
+              label: fmt(vi.bed.title, { code: b.code }),
+            }))}
+            value={selectedId ? String(selectedId) : null}
+            onChange={(v) => v && navigate(`/beds/${v}/live`)}
+            allowDeselect={false}
+            leftSection={<IconBed size={16} stroke={1.75} />}
+            w={220}
+          />
+        }
+      />
       {bed && (
         <Grid
           type="container"
           breakpoints={{ xs: '540px', sm: '720px', md: '900px', lg: '1100px', xl: '1280px' }}
-          gutter="sm"
+          gutter="lg"
           align="flex-start"
           columns={15}
         >
           <Grid.Col span={{ base: 15, sm: 8 }}>
-            <Card withBorder>
-              <Stack gap="xs">
+            <Card>
+              <Stack gap="sm">
                 {bed.camera && cameraStatus ? (
                   <>
-                    <Text size="sm" fw={600}>
-                      {showSkeleton ? vi.live.skeletonTitle : vi.live.displayTitle}
-                    </Text>
+                    <Group gap={8} c="dimmed">
+                      <IconVideo size={18} stroke={1.75} aria-hidden />
+                      <Text size="sm" fw={500} c="var(--pc-ink)">
+                        {showSkeleton ? vi.live.skeletonTitle : vi.live.displayTitle}
+                      </Text>
+                    </Group>
                     <CameraStream
                       key={`${bed.camera.id}:${showSkeleton ? 'skeleton' : 'display'}`}
                       cameraId={bed.camera.id}
@@ -145,29 +148,21 @@ export function LiveViewPage() {
                     )}
                   </>
                 ) : (
-                  <Center bg="gray.1" mih={180} style={{ borderRadius: 8 }}>
-                    <Text c="dimmed">{statusText}</Text>
-                  </Center>
+                  <EmptyState icon={IconVideoOff} message={statusText} />
                 )}
               </Stack>
             </Card>
           </Grid.Col>
           <Grid.Col span={{ base: 15, sm: 7 }}>
-            <Card withBorder>
-              <Stack gap="xs">
-                <Group justify="space-between">
+            <Card>
+              <Stack gap="sm">
+                <Group justify="space-between" wrap="nowrap" align="flex-start">
                   <Text fw={700} size="xl">
                     {fmt(vi.bed.title, { code: bed.code })}
                   </Text>
-                  <Badge
-                    color={waiting ? 'yellow' : cameraStatus ? STATUS_COLOR[cameraStatus] : 'gray'}
-                    variant="light"
-                    size="md"
-                    c="var(--mantine-color-text)"
-                    role="status"
-                  >
+                  <ToneBadge tone={camTone} icon={CamIcon} size="lg" role="status">
                     {statusText}
-                  </Badge>
+                  </ToneBadge>
                 </Group>
                 {detail && (
                   <Text size="sm" c="dimmed">
@@ -181,6 +176,7 @@ export function LiveViewPage() {
                     <Button
                       size="sm"
                       variant="light"
+                      leftSection={<IconPlugConnected size={16} stroke={1.75} />}
                       disabled={!!bed.session || (!!bed.camera && detail?.id !== bed.camera.id)}
                       onClick={() => setEditBed(bed.bed_id)}
                     >
@@ -191,7 +187,8 @@ export function LiveViewPage() {
                         component={Link}
                         to={`/cameras/${bed.camera.id}/config?from=live`}
                         size="sm"
-                        variant="light"
+                        variant="default"
+                        leftSection={<IconPolygon size={16} stroke={1.75} />}
                       >
                         {vi.live.editRoi}
                       </Button>
@@ -227,52 +224,64 @@ export function LiveViewPage() {
                   </Text>
                 )}
                 {bed.session ? (
-                  <Text size="sm">
-                    <Text span fw={600}>
-                      {vi.live.monitoring}
+                  <Group gap={6} wrap="nowrap" align="flex-start">
+                    <IconUser size={16} stroke={1.75} color="var(--pc-muted)" aria-hidden />
+                    <Text size="sm">
+                      <Text span fw={600}>
+                        {vi.live.monitoring}
+                      </Text>
+                      {' · '}
+                      {fmt(vi.live.sessionDetail, {
+                        patient: bed.session.patient_code,
+                        time: formatTime(bed.session.started_at),
+                      })}
                     </Text>
-                    {' · '}
-                    {fmt(vi.live.sessionDetail, {
-                      patient: bed.session.patient_code,
-                      time: formatTime(bed.session.started_at),
-                    })}
-                  </Text>
+                  </Group>
                 ) : (
                   <Text size="sm" c="dimmed">
                     {vi.live.noSession}
                   </Text>
                 )}
-                <Stack
-                  gap={4}
-                  bg="var(--mantine-color-default-hover)"
-                  p="xs"
-                  style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+                <Group
+                  gap="md"
+                  wrap="nowrap"
+                  p="md"
+                  bg="var(--pc-surface)"
+                  style={{ borderRadius: 10, border: '1px solid var(--pc-border)' }}
                 >
-                  <Group gap={4} justify="space-between">
-                    <Badge
-                      color={bodyState === 'NO_OBSERVATION' ? (state ? 'yellow' : 'gray') : 'teal'}
-                      variant="light"
-                      size="lg"
-                      c="var(--mantine-color-text)"
-                      tt="none"
-                      role="status"
-                    >
+                  <span
+                    className="pc-tile"
+                    data-tone={bodyTone}
+                    style={{ width: 52, height: 52, borderRadius: 12 }}
+                    aria-hidden
+                  >
+                    <BodyIcon size={28} stroke={1.75} />
+                  </span>
+                  <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+                    <Text fw={600} size="lg" role="status">
                       {vi.bodyState[bodyState]}
-                    </Badge>
-                    {state && (
-                      <Text size="sm" c="dimmed">
-                        {fmt(vi.live.updatedAt, { time: formatTime(state.updated_at) })}
+                    </Text>
+                    {observationReason && (
+                      <Text size="sm" c="dimmed" role="status">
+                        {observationReason}
                       </Text>
                     )}
-                  </Group>
-                  {observationReason && (
-                    <Text size="md" role="status">
-                      {observationReason}
-                    </Text>
-                  )}
-                </Stack>
+                    {state && (
+                      <Group gap={4} c="dimmed">
+                        <IconClockHour4 size={14} stroke={1.75} aria-hidden />
+                        <Text size="xs" c="dimmed" className="pc-num">
+                          {fmt(vi.live.updatedAt, { time: formatTime(state.updated_at) })}
+                        </Text>
+                      </Group>
+                    )}
+                  </Stack>
+                </Group>
                 {bed.camera && cameraDetail.isSuccess && requiresRoi && !roi && (
-                  <Alert color="yellow" variant="light">
+                  <Alert
+                    color="orange"
+                    variant="light"
+                    icon={<IconPolygon size={20} stroke={1.75} />}
+                  >
                     <Group justify="space-between" gap="xs">
                       <div>
                         <Text fw={600} size="sm">
@@ -283,16 +292,20 @@ export function LiveViewPage() {
                         </Text>
                       </div>
                       {isAdmin && (
-                        <Button component={Link} to={`/cameras/${bed.camera.id}/config?from=live`}>
+                        <Button
+                          component={Link}
+                          to={`/cameras/${bed.camera.id}/config?from=live`}
+                          leftSection={<IconPolygon size={16} stroke={1.75} />}
+                        >
                           {vi.live.drawRoi}
                         </Button>
                       )}
                     </Group>
                   </Alert>
                 )}
-                <Divider />
+                <Divider color="var(--pc-border)" />
                 <ObservationDetails cameraName={bed.camera?.name} state={state} />
-                <Divider />
+                <Divider color="var(--pc-border)" />
                 <LiveJournal key={bed.bed_id} bedId={bed.bed_id} sessionId={bed.session?.id} />
               </Stack>
             </Card>

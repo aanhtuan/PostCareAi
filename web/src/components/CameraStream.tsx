@@ -3,6 +3,7 @@
 // để không có khung hình đứng yên khiến người xem tưởng vẫn đang quan sát (PDF §4.3).
 // Từ F28, worker đã render JPEG theo chế độ hiển thị; component này không đổi.
 import { Center, Stack, Text } from '@mantine/core';
+import { IconVideoOff } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { streamUrl } from '../api/stream';
@@ -73,15 +74,20 @@ export function CameraStream({
   if (!showImage) {
     return (
       <Center
-        bg="dark.7"
-        style={{ aspectRatio: '16 / 9', width: '100%', borderRadius: 8 }}
+        style={{
+          aspectRatio: '16 / 9',
+          width: '100%',
+          borderRadius: 12,
+          background: '#1e2733',
+        }}
         data-testid="camera-offline"
       >
-        <Stack gap={4} align="center" p="md">
-          <Text c="white" fw={700} size="lg">
+        <Stack gap={6} align="center" p="md">
+          <IconVideoOff size={36} stroke={1.5} color="#c3cad5" aria-hidden />
+          <Text c="white" fw={600} size="lg">
             {failed ? vi.cameraStatus.OFFLINE : offlineText}
           </Text>
-          <Text c="gray.4" size="sm" ta="center">
+          <Text c="#c3cad5" size="sm" ta="center" maw={420}>
             {vi.live.offlineHint}
           </Text>
         </Stack>
@@ -96,7 +102,7 @@ export function CameraStream({
         ref={imgRef}
         src={streamUrl(cameraId, token, attempt, view)}
         alt={alt}
-        style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 8 }}
+        style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 12 }}
         onLoad={(e) => setSize({ w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })}
         onError={() => setFailed(true)}
       />

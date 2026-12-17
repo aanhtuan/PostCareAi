@@ -3,14 +3,27 @@ import {
   Card,
   Divider,
   Group,
-  Loader,
   MultiSelect,
   Select,
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core';
+import {
+  IconArrowsExchange,
+  IconBed,
+  IconCalendarTime,
+  IconChevronDown,
+  IconCircleCheck,
+  IconClipboardCheck,
+  IconFilter,
+  IconHandStop,
+  IconHistory,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconUserCheck,
+  type Icon,
+} from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -18,6 +31,9 @@ import { useBeds, useSessions, useTimeline, type TimelineFilter } from '../../ap
 import { PRIORITIES, type Priority, type TimelineItemOut } from '../../api/types';
 import { AlertActions } from '../../components/AlertActions';
 import { AlertStatusBadge, OutcomeText, PriorityBadge } from '../../components/Badges';
+import { EmptyState, LoadingState } from '../../components/EmptyState';
+import { PageHeader } from '../../components/PageHeader';
+import { EVENT_ICON, PRIORITY_TONE, type Tone } from '../../components/tone';
 import { fmt, vi } from '../../i18n/vi';
 import { bedOptionLabel } from '../../utils/bedLabel';
 import {
@@ -57,19 +73,41 @@ function itemText(item: TimelineItemOut): string {
   }
 }
 
+const ACTION_ICON: Record<string, Icon> = {
+  'alert.acknowledge': IconHandStop,
+  'alert.outcome': IconClipboardCheck,
+  'alert.resolve': IconCircleCheck,
+  'session.transfer': IconArrowsExchange,
+  'session.pause': IconPlayerPause,
+  'session.resume': IconPlayerPlay,
+};
+
+function rowIcon(item: TimelineItemOut): { icon: Icon; tone: Tone } {
+  if (item.kind === 'event' && item.code) {
+    return {
+      icon: EVENT_ICON[item.code],
+      tone: item.priority ? PRIORITY_TONE[item.priority] : 'gray',
+    };
+  }
+  return { icon: (item.action && ACTION_ICON[item.action]) || IconUserCheck, tone: 'gray' };
+}
+
 function TimelineRow({ item }: { item: TimelineItemOut }) {
   const isAction = item.kind !== 'event';
+  const { icon: Ico, tone } = rowIcon(item);
   return (
-    <Group
-      align="flex-start"
-      wrap="nowrap"
-      pl={isAction ? 'xl' : 0}
-      py={4}
-      style={{ borderBottom: '1px solid #f0f0f0' }}
-    >
-      <Stack gap={4} style={{ flex: 1 }}>
+    <Group align="flex-start" wrap="nowrap" pos="relative" py={8} pl={isAction ? 'lg' : 0}>
+      <span className="pc-timeline-dot" data-tone={tone} aria-hidden>
+        <Ico size={12} stroke={2} />
+      </span>
+      <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
         <Group gap="xs">
-          <Text ff="monospace" fw={isAction ? 400 : 600} c={isAction ? 'dimmed' : undefined}>
+          <Text
+            className="pc-num"
+            fw={isAction ? 400 : 600}
+            size={isAction ? 'sm' : 'md'}
+            c={isAction ? 'dimmed' : undefined}
+          >
             {fmt(vi.timeline.line, { time: formatTime(item.time), text: itemText(item) })}
           </Text>
           {!isAction && item.priority && <PriorityBadge priority={item.priority} />}
@@ -144,80 +182,100 @@ export function TimelinePage() {
   const multiDay = new Set(items.map((i) => formatDate(i.time))).size > 1;
 
   return (
-    <Stack>
-      <Title order={2}>{vi.timeline.title}</Title>
-      <Group align="end" className="no-print">
-        <Select
-          label={vi.common.bed}
-          data={bedList.map((b) => ({
-            value: String(b.id),
-            label: bedOptionLabel(b),
-          }))}
-          value={effectiveBed}
-          onChange={(v) => {
-            setBedId(v);
-            setMode(null);
-          }}
-          allowDeselect={false}
-          w={160}
-        />
-        <Select
-          label={vi.timeline.session}
-          data={[
-            ...sessionItems.map((s) => ({
-              value: String(s.id),
-              label:
-                fmt(vi.timeline.sessionOption, {
-                  patient: s.patient_code,
-                  time: formatDateTime(s.started_at),
-                }) + (s.ended_at ? '' : ` (${vi.timeline.sessionActive})`),
-            })),
-            { value: RANGE, label: vi.timeline.byRange },
-          ]}
-          value={effectiveMode}
-          onChange={setMode}
-          allowDeselect={false}
-          w={340}
-        />
-        {effectiveMode === RANGE && (
-          <>
-            <TextInput
-              type="datetime-local"
-              label={vi.common.from}
-              value={from}
-              onChange={(e) => setFrom(e.currentTarget.value)}
-            />
-            <TextInput
-              type="datetime-local"
-              label={vi.common.to}
-              value={to}
-              onChange={(e) => setTo(e.currentTarget.value)}
-            />
-          </>
-        )}
-        <MultiSelect
-          label={vi.timeline.priority}
-          placeholder={vi.common.all}
-          data={PRIORITIES.map((p) => ({ value: p, label: vi.priority[p] }))}
-          value={priority}
-          onChange={(v) => setPriority(v as Priority[])}
-          clearable
-          w={260}
-        />
-      </Group>
-      <Card withBorder>
+    <Stack gap="lg">
+      <PageHeader title={vi.timeline.title} />
+      <Card padding="md" className="no-print">
+        <Group align="end" gap="md">
+          <Select
+            label={vi.common.bed}
+            data={bedList.map((b) => ({
+              value: String(b.id),
+              label: bedOptionLabel(b),
+            }))}
+            value={effectiveBed}
+            onChange={(v) => {
+              setBedId(v);
+              setMode(null);
+            }}
+            allowDeselect={false}
+            leftSection={<IconBed size={16} stroke={1.75} />}
+            w={{ base: '100%', sm: 180 }}
+          />
+          <Select
+            label={vi.timeline.session}
+            data={[
+              ...sessionItems.map((s) => ({
+                value: String(s.id),
+                label:
+                  fmt(vi.timeline.sessionOption, {
+                    patient: s.patient_code,
+                    time: formatDateTime(s.started_at),
+                  }) + (s.ended_at ? '' : ` (${vi.timeline.sessionActive})`),
+              })),
+              { value: RANGE, label: vi.timeline.byRange },
+            ]}
+            value={effectiveMode}
+            onChange={setMode}
+            allowDeselect={false}
+            leftSection={<IconHistory size={16} stroke={1.75} />}
+            w={{ base: '100%', sm: 340 }}
+          />
+          {effectiveMode === RANGE && (
+            <>
+              <TextInput
+                type="datetime-local"
+                label={vi.common.from}
+                value={from}
+                leftSection={<IconCalendarTime size={16} stroke={1.75} />}
+                onChange={(e) => setFrom(e.currentTarget.value)}
+                w={{ base: '100%', sm: 'auto' }}
+              />
+              <TextInput
+                type="datetime-local"
+                label={vi.common.to}
+                value={to}
+                leftSection={<IconCalendarTime size={16} stroke={1.75} />}
+                onChange={(e) => setTo(e.currentTarget.value)}
+                w={{ base: '100%', sm: 'auto' }}
+              />
+            </>
+          )}
+          <MultiSelect
+            label={vi.timeline.priority}
+            placeholder={vi.common.all}
+            data={PRIORITIES.map((p) => ({ value: p, label: vi.priority[p] }))}
+            value={priority}
+            onChange={(v) => setPriority(v as Priority[])}
+            leftSection={<IconFilter size={16} stroke={1.75} />}
+            clearable
+            w={{ base: '100%', sm: 260 }}
+          />
+        </Group>
+      </Card>
+      <Card>
         {timeline.isPending && filter ? (
-          <Loader />
+          <LoadingState label={vi.common.loading} />
         ) : items.length === 0 ? (
-          <Text c="dimmed">{vi.timeline.empty}</Text>
+          <EmptyState icon={IconHistory} message={vi.timeline.empty} hint={vi.timeline.emptyHint} />
         ) : (
-          <Stack gap={0}>
+          <Stack gap={0} className="pc-timeline">
             {items.map((item, idx) => {
               const day = formatDate(item.time);
               const showDay = multiDay && (idx === 0 || formatDate(items[idx - 1].time) !== day);
               return (
                 <div key={`${item.kind}-${item.event_id ?? ''}-${idx}`}>
-                  {showDay && <Divider my="sm" label={day} labelPosition="left" />}
+                  {showDay && (
+                    <Divider
+                      my="sm"
+                      ml={-28}
+                      label={
+                        <Text size="sm" fw={600} c="dimmed">
+                          {day}
+                        </Text>
+                      }
+                      labelPosition="left"
+                    />
+                  )}
                   <TimelineRow item={item} />
                 </div>
               );
@@ -226,6 +284,7 @@ export function TimelinePage() {
               <Group justify="center" mt="sm" className="no-print">
                 <Button
                   variant="default"
+                  leftSection={<IconChevronDown size={16} stroke={1.75} />}
                   loading={timeline.isFetchingNextPage}
                   onClick={() => void timeline.fetchNextPage()}
                 >

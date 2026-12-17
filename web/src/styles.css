@@ -159,6 +159,17 @@ body {
   background-color: var(--pc-surface);
 }
 
+/* Hàng bấm được trong danh sách (nhật ký, dòng thời gian). */
+.pc-row-button {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  transition: background-color var(--pc-fast) var(--pc-ease);
+}
+.pc-row-button:hover {
+  background-color: var(--pc-surface);
+}
+
 /* Nút xóa trung tính, chỉ đỏ khi hover. */
 .pc-danger-hover:hover:not(:disabled) {
   color: var(--pc-red-ink);
@@ -202,6 +213,7 @@ body {
 .pc-table-card {
   overflow: hidden;
 }
+.pc-table thead th,
 .pc-table-card thead th {
   background: var(--pc-surface);
   color: var(--pc-muted);

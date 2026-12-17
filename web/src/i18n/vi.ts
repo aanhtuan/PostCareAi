@@ -378,6 +378,7 @@ export const vi = {
     sessionActive: 'đang mở',
     priority: 'Mức ưu tiên',
     empty: 'Chưa có mục nào trong khoảng này',
+    emptyHint: 'Chọn giường, phiên theo dõi hoặc mở rộng khoảng thời gian.',
     line: '{time} - {text}',
     acknowledge: 'Đã tiếp nhận cảnh báo ({name})',
     outcome: 'Ghi kết quả: {outcome} ({name})',
