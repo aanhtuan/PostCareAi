@@ -132,6 +132,8 @@ def test_report_path_gets_local_suffix(tmp_path: Path) -> None:
     report = tmp_path / "eval-dev.md"
     args = [
         "eval",
+        "--ml-mode",
+        "off",
         "--manifest", str(m),
         "--truth", str(t),
         "--camera-config", str(write_camera_yaml(tmp_path / "cam.yaml")),
@@ -168,7 +170,10 @@ def test_camera_config_named_after_video_file(tmp_path: Path) -> None:
 
 def test_split_test_rejected(tmp_path: Path) -> None:
     m, t = _dataset(tmp_path, "S03_P01_r1")
-    result = cli.invoke(app, ["eval", "--split", "test", "--manifest", str(m), "--truth", str(t)])
+    result = cli.invoke(
+        app,
+        ["eval", "--ml-mode", "off", "--split", "test", "--manifest", str(m), "--truth", str(t)],
+    )
     assert result.exit_code != 0
     assert "F29" in result.output
     assert "--frozen" in result.output
@@ -194,7 +199,7 @@ def test_check_warns_only(tmp_path: Path) -> None:
 
 def test_eval_invalid_manifest_stops_before_running(tmp_path: Path) -> None:
     m, t = write_dataset(tmp_path, [manifest_row(split="train")], [])
-    result = cli.invoke(app, ["eval", "--manifest", str(m), "--truth", str(t)])
+    result = cli.invoke(app, ["eval", "--ml-mode", "off", "--manifest", str(m), "--truth", str(t)])
     assert result.exit_code == 1
     assert "split" in result.output
 
@@ -204,6 +209,8 @@ def test_eval_from_observations_writes_report(tmp_path: Path) -> None:
     report = tmp_path / "reports" / "eval-dev.local.md"
     args = [
         "eval",
+        "--ml-mode",
+        "off",
         "--split", "dev",
         "--manifest", str(m),
         "--truth", str(t),
@@ -232,6 +239,8 @@ def test_eval_video_id_filter(tmp_path: Path) -> None:
         app,
         [
             "eval",
+            "--ml-mode",
+            "off",
             "--manifest", str(m),
             "--truth", str(t),
             "--camera-config", str(write_camera_yaml(tmp_path / "cam.yaml")),

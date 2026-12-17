@@ -14,6 +14,10 @@ không ảnh, không đường dẫn video; QA#29). File kỳ vọng `<scenario>
 
 `config_hash` chỉ để tham khảo; regression so `events` (mã + `occurred_at_ms`) với kết quả chạy
 engine trên ngưỡng mặc định hiện tại hợp nhất với `camera.thresholds`.
+
+Fixture chỉ có toạ độ, không có `movement_score` (F40), nên regression luôn chấm bằng luật:
+`abnormal_movement.ml.mode` được ép về `off` khi chạy và khi ghi kỳ vọng. Nhánh bộ phân loại có
+test riêng (`tests/engine/test_movement_ml.py`, `tests/ml/test_scorer.py`).
 """
 
 from __future__ import annotations
@@ -33,6 +37,8 @@ from postcare.schemas.engine_config import EngineConfig
 from postcare.schemas.observation import FrameObservation
 
 EXPECTED_SUFFIX = ".expected.json"
+FIXTURE_ML_MODE = "off"
+"""Fixture không mang điểm bộ phân loại: regression chấm bằng luật C1–C5 (F40)."""
 
 
 class ObservationFileError(ValueError):
@@ -98,6 +104,7 @@ def write_fixture(
     save_expected: bool = False,
 ) -> Path | None:
     """Ghi fixture JSONL (chỉ trường `FrameObservation`) và, nếu cần, `.expected.json`."""
+    config = config.with_ml_mode(FIXTURE_ML_MODE)
     with JsonlWriter(path) as writer:
         for obs in observations:
             writer.write(obs)
@@ -151,7 +158,7 @@ def run_fixture(
         raise ValueError(case.skip_reason)
     data = json.loads(case.expected.read_text(encoding="utf-8"))
     camera = CameraConfig.from_mapping(data["camera"], source=str(case.expected))
-    config = camera.engine_config(default_engine_config)
+    config = camera.engine_config(default_engine_config).with_ml_mode(FIXTURE_ML_MODE)
     actual = run_events(read_observations(case.observations), camera, config)
     expected = [{"code": e["code"], "occurred_at_ms": e["occurred_at_ms"]} for e in data["events"]]
     return actual, expected

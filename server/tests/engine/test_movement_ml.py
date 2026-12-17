@@ -6,6 +6,7 @@
 
 from typing import Any
 
+from postcare.schemas.engine_config import EngineConfig
 from postcare.schemas.enums import Priority
 from postcare.schemas.observation import FrameObservation
 from tests.engine.builders import ROOT, UPRIGHT, PoseSequence, codes, events, run_engine
@@ -46,9 +47,10 @@ def abnormal(outs: list[Any]) -> list[Any]:
     return [e for e in events(outs) if e.code.value == ABNORMAL]
 
 
-def test_default_mode_is_off_and_threshold_from_config() -> None:
-    raw = (ROOT / "config" / "engine.default.yaml").read_text(encoding="utf-8")
-    assert "ml:" in raw
+def test_default_mode_is_ml_and_rule_tests_turn_it_off() -> None:
+    # Người dùng chọn mặc định `ml` (17/12/2026, F40 mục 10); test luật tự tắt nhánh ML.
+    default = EngineConfig.load(ROOT / "config" / "engine.default.yaml")
+    assert default.abnormal_movement.ml.mode == "ml"
     assert cfg({}).abnormal_movement.ml.mode == "off"
 
 

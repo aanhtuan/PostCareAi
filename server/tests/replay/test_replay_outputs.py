@@ -115,6 +115,8 @@ def _from_obs_args(tmp_path: Path, cam: Path, out: Path) -> list[str]:
     obs = write_observations(tmp_path / "obs.jsonl", scenario())
     return [
         "replay",
+        "--ml-mode",
+        "off",
         "--from-observations",
         str(obs),
         "--camera-config",
@@ -151,6 +153,8 @@ def test_cli_video_missing_model_exits_nonzero(tmp_path: Path) -> None:
         app,
         [
             "replay",
+            "--ml-mode",
+            "off",
             "--video",
             str(video),
             "--camera-config",
@@ -168,6 +172,7 @@ def test_cli_video_missing_model_exits_nonzero(tmp_path: Path) -> None:
 def test_cli_requires_exactly_one_input(tmp_path: Path) -> None:
     cam = write_camera_yaml(tmp_path / "cam.yaml")
     result = cli.invoke(
-        app, ["replay", "--camera-config", str(cam), "--out", str(tmp_path / "out")]
+        app,
+        ["replay", "--ml-mode", "off", "--camera-config", str(cam), "--out", str(tmp_path / "out")],
     )
     assert result.exit_code != 0

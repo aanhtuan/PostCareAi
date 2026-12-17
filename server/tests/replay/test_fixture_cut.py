@@ -21,6 +21,8 @@ def _cut(tmp_path: Path, *extra: str) -> tuple[int, str, Path]:
         app,
         [
             "replay",
+            "--ml-mode",
+            "off",
             "--from-observations",
             str(obs),
             "--camera-config",
@@ -80,7 +82,16 @@ def test_save_expected_requires_save_observations(tmp_path: Path) -> None:
     cam = write_camera_yaml(tmp_path / "cam.yaml")
     result = cli.invoke(
         app,
-        ["replay", "--from-observations", str(obs), "--camera-config", str(cam), "--save-expected"],
+        [
+            "replay",
+            "--ml-mode",
+            "off",
+            "--from-observations",
+            str(obs),
+            "--camera-config",
+            str(cam),
+            "--save-expected",
+        ],
     )
     assert result.exit_code != 0
 

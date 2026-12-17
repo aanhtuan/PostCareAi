@@ -18,7 +18,15 @@ cli = CliRunner()
 
 
 def _replay(obs: Path, cam: Path, out: Path) -> None:
-    args = ["replay", "--from-observations", str(obs), "--camera-config", str(cam)]
+    args = [
+        "replay",
+        "--ml-mode",
+        "off",
+        "--from-observations",
+        str(obs),
+        "--camera-config",
+        str(cam),
+    ]
     result = cli.invoke(app, [*args, "--out", str(out)])
     assert result.exit_code == 0, result.output
 
@@ -76,7 +84,15 @@ def test_broken_observation_line_reports_line_number(tmp_path: Path) -> None:
     lines[2] = '{"camera_id": 1, "frame_index": "x"}'
     obs.write_text("\n".join(lines) + "\n", encoding="utf-8")
     cam = write_camera_yaml(tmp_path / "cam.yaml")
-    args = ["replay", "--from-observations", str(obs), "--camera-config", str(cam)]
+    args = [
+        "replay",
+        "--ml-mode",
+        "off",
+        "--from-observations",
+        str(obs),
+        "--camera-config",
+        str(cam),
+    ]
     result = cli.invoke(app, [*args, "--out", str(tmp_path / "out")])
     assert result.exit_code != 0
     assert "dòng 3" in result.output
@@ -103,6 +119,8 @@ def test_from_observations_does_not_import_mediapipe(tmp_path: Path) -> None:
             "-c",
             _NO_MEDIAPIPE_SCRIPT,
             "replay",
+            "--ml-mode",
+            "off",
             "--from-observations",
             str(obs),
             "--camera-config",

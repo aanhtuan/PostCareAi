@@ -73,9 +73,8 @@ def test_replay_observations_ml_matches_video_path(model_path: Path, tmp_path: P
     assert any(o.movement_score is not None for o in scored)
 
 
-def test_off_mode_has_no_scorer_and_no_score_field(tmp_path: Path) -> None:
-    config = EngineConfig.load(DEFAULT_ENGINE)
-    assert config.abnormal_movement.ml.mode == "off"
+def test_off_mode_has_no_scorer(tmp_path: Path) -> None:
+    config = EngineConfig.load(DEFAULT_ENGINE).with_ml_mode("off")
     assert scorer_for(config, root=tmp_path) is None
 
 

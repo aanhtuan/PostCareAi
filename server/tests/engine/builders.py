@@ -13,6 +13,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 from postcare.engine import Engine
 from postcare.schemas.context import EngineContext
@@ -34,8 +35,14 @@ Px = tuple[float, float]
 K = KeypointName
 
 
+RULES_ONLY: dict[str, Any] = {"abnormal_movement": {"ml": {"mode": "off"}}}
+"""Test luật chạy với nhánh bộ phân loại tắt: observation tổng hợp không có `movement_score`, còn
+mặc định `ml` sẽ tắt luật C1–C5 (F40). Test nhánh ML tự bật bằng override."""
+
+
 def default_config() -> EngineConfig:
-    return EngineConfig.load(ROOT / "config" / "engine.default.yaml")
+    """Ngưỡng mặc định của `engine.default.yaml`, nhánh bộ phân loại tắt (`RULES_ONLY`)."""
+    return EngineConfig.load(ROOT / "config" / "engine.default.yaml", RULES_ONLY)
 
 
 def context(roi: RoiPolygon = BED_ROI) -> EngineContext:

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from postcare.schemas.engine_config import EngineConfig
+from postcare.schemas.engine_config import EngineConfig, deep_merge
 from postcare.schemas.enums import Priority as EventPriority
 from postcare.schemas.events import EngineEvent, EngineOutput, EventCode
 from postcare.schemas.state import ActivityLevel as A
@@ -20,6 +20,7 @@ from tests.engine.builders import (
     LYING,
     NURSE,
     ROOT,
+    RULES_ONLY,
     SITTING,
     UPRIGHT,
     PoseSequence,
@@ -53,7 +54,10 @@ FLOOR_IN_ROI = FLOOR.moved_to((700, 560))
 
 
 def cfg(overrides: dict[str, Any]) -> EngineConfig:
-    return EngineConfig.load(ROOT / "config" / "engine.default.yaml", overrides)
+    """Mặc định + override, nhánh bộ phân loại tắt trừ khi override bật lại (F40)."""
+    return EngineConfig.load(
+        ROOT / "config" / "engine.default.yaml", deep_merge(RULES_ONLY, overrides)
+    )
 
 
 def movement_codes(outs: list[EngineOutput]) -> list[str]:
