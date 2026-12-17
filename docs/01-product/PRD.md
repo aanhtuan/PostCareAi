@@ -6,7 +6,7 @@
 
 PostCare AI là hệ thống phần mềm hỗ trợ quan sát bệnh nhân hậu phẫu bằng camera và AI. Video được chuyển thành **sự kiện có thời gian, mức ưu tiên và trạng thái xử lý**. Nhân viên y tế nhận cảnh báo, kiểm tra thực tế và xác nhận trên giao diện tiếng Việt (HS §1).
 
-Hệ thống dùng MediaPipe Pose Landmarker và Face Landmarker đã huấn luyện sẵn và **không thay đổi trọng số**. Phần giá trị nằm ở Event Detection Engine, workflow cảnh báo, timeline và kiểm thử (HS §1, §5.5; PDF §1).
+Hệ thống dùng MediaPipe Pose Landmarker và Face Landmarker đã huấn luyện sẵn và **không thay đổi trọng số**. Phần giá trị nằm ở Event Detection Engine, workflow cảnh báo, timeline và kiểm thử (HS §1, §5.5; PDF §1). Riêng chuyển động bất thường có thêm một bộ phân loại nhẹ do nhóm huấn luyện trên chuỗi điểm mốc (F40; QA#39; ADR-0011).
 
 > **Định vị:** công cụ hỗ trợ quan sát. AI phát hiện và ưu tiên tình huống cần chú ý. Nhân viên y tế kiểm tra thực tế và quyết định chuyên môn (PDF §1; HS §9.1).
 
@@ -71,7 +71,7 @@ Theo HS §9.2 và PDF §18:
 
 ### 5.3. Ngoài phạm vi (không làm)
 
-- Tự train, fine-tune, "AI tự học" từ phản hồi (PDF §4.2, §11, bảng tr.10; HS §5.5).
+- Tự train, fine-tune model pose/face hay model nhận dạng từ ảnh/video; "AI tự học" từ phản hồi (PDF §4.2, §11, bảng tr.10; HS §5.5). Ngoại lệ: bộ phân loại chuyển động bất thường huấn luyện trên điểm mốc của tập dev (F40; QA#39).
 - Chẩn đoán đau, mất ý thức, biến chứng, nguyên nhân y khoa của chuyển động; phân loại ngủ/tỉnh (PDF §4.2; HS §9.1).
 - Nhận diện danh tính bằng khuôn mặt (PDF §4.2).
 - Tích hợp HIS, cấu hình rule theo khu vực, cảm biến phi hình ảnh (PDF §18; HS §9.2).

@@ -5,7 +5,7 @@ Nguồn: HS §7.2, §8.1, §8.2; PDF §13. Công cụ: F12 (replay), F16 (eval t
 ## 1. Nguyên tắc
 
 - Chỉ dùng tình huống **mô phỏng** với người trưởng thành **tự nguyện**, có quyền sử dụng rõ ràng. Không dùng video bệnh nhân thật (HS §6.3, §7.2; PDF §11).
-- Dữ liệu dùng để **hiệu chỉnh rule và đánh giá sản phẩm**, không dùng để train model (HS §7.2; PDF §13).
+- Dữ liệu dùng để **hiệu chỉnh rule và đánh giá sản phẩm**, không dùng để train model pose/face (HS §7.2; PDF §13). Tập dev còn được dùng để huấn luyện bộ phân loại chuyển động của F40; số liệu dev của chế độ có model phải là out-of-fold. Tập test không bao giờ dùng để huấn luyện hay chọn ngưỡng (QA#39, ADR-0008).
 - Không đặt trước con số accuracy (PDF §13).
 - Video lưu ở `data/` (gitignore). Chỉ những người trong nhóm truy cập.
 
@@ -145,7 +145,7 @@ uv run postcare eval --split dev --video-id stock_pexels_8090735 --limit 20   # 
 
 ## 8. Dữ liệu ngoài
 
-Danh sách nguồn, giấy phép, cách tải và giới hạn: [datasets.md](datasets.md). Dữ liệu ngoài dùng để **thử replay/eval trên nhiều tình huống** khi chưa có tập quay của nhóm. Nó **không thay** tập dev/test chính thức ở §6 và không dùng để train *(giả định)*.
+Danh sách nguồn, giấy phép, cách tải và giới hạn: [datasets.md](datasets.md). Dữ liệu ngoài dùng để **thử replay/eval trên nhiều tình huống** khi chưa có tập quay của nhóm. Nó **không thay** tập dev/test chính thức ở §6 và không dùng để train *(giả định)*, trừ phần dev được F40 dùng theo QA#39.
 
 **Cột bổ sung** (chỉ có ở dòng dữ liệu ngoài; tập quay của nhóm để trống hoặc ghi `team`):
 

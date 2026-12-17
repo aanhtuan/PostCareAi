@@ -6,7 +6,7 @@ Chi tiết nằm trong `docs/`. File này chỉ chứa quy tắc, lệnh và đ�
 ## Dự án
 
 PostCare AI là prototype hỗ trợ quan sát bệnh nhân hậu phẫu:
-camera → MediaPipe Pose/Face (pretrained, không train) → Event Detection Engine theo thời gian → cảnh báo realtime trên web tiếng Việt → nhân viên y tế tiếp nhận và xác nhận → timeline, bàn giao ca.
+camera → MediaPipe Pose/Face (pretrained, không train) → Event Detection Engine theo thời gian (luật + bộ phân loại nhẹ học từ điểm mốc, F40) → cảnh báo realtime trên web tiếng Việt → nhân viên y tế tiếp nhận và xác nhận → timeline, bàn giao ca.
 Xem [docs/01-product/PRD.md](docs/01-product/PRD.md).
 
 ## Bắt đầu mỗi phiên: đọc theo thứ tự
@@ -74,7 +74,7 @@ data/ runs/ models/ reports/*.local.md   KHÔNG commit (gitignore)
 
 1. **Phạm vi:** chỉ làm những gì có trong spec feature. Mọi yêu cầu phải truy được về `HS §x`, `PDF §x`, `QA#n`, hoặc ghi rõ *(giả định)*. **Không tự bịa yêu cầu.** Gặp chỗ mơ hồ: ghi vào "Câu hỏi mở" của spec và hỏi người dùng.
 2. **Ngoài phạm vi, không làm:**
-   - tự train hoặc fine-tune model;
+   - tự train hoặc fine-tune model pose/face hay model nhận dạng từ ảnh/video (ngoại lệ duy nhất: bộ phân loại trên điểm mốc theo F40, QA#39);
    - chẩn đoán đau, mất ý thức, biến chứng; phân loại ngủ/tỉnh;
    - nhận diện danh tính bằng khuôn mặt;
    - lưu video vận hành.

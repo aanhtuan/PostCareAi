@@ -46,6 +46,8 @@ flowchart LR
   F23 & F26-->F27
   F07 & F11-->F28
   F16 & F18 & F19 & F26-->F29
+  F12 & F16 & F23-->F40
+  F40-.->F29
   F02-->F35
   F03-->F37
   F06 & F17-->F31
@@ -106,3 +108,4 @@ F10 và F13–F15 dùng dữ liệu tổng hợp, nên bắt đầu được tr�
 | F36 | Quyền xem của người nhà theo phiên | M4 | In progress |
 | F37 | Quản lý khu vực và ca trực | M0 | Done |
 | F38 | Hồ sơ quan sát camera | Sau MVP | In progress |
+| F40 | Bộ phân loại chuyển động bất thường học từ điểm mốc (phải đóng băng model trước khi F29 chạy tập test) | Sau MVP | Planned |

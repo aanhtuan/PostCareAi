@@ -2,7 +2,7 @@
 
 Nguồn: HS §7.2, §8.1; PDF §13. Liên quan: [evaluation.md](evaluation.md) (§3 bộ kịch bản, §4 định dạng file, §8 dữ liệu ngoài).
 
-Mục đích: có video của **nhiều tình huống khác nhau** để chạy replay và eval **trong lúc nhóm chưa quay tình nguyện viên**. Dữ liệu ngoài **không thay thế** tập đánh giá chính thức (evaluation.md §1, §6) và **không dùng để train model** (AGENTS.md, quy tắc 2).
+Mục đích: có video của **nhiều tình huống khác nhau** để chạy replay và eval **trong lúc nhóm chưa quay tình nguyện viên**. Dữ liệu ngoài **không thay thế** tập đánh giá chính thức (evaluation.md §1, §6) và **không dùng để train model pose/face** (AGENTS.md, quy tắc 2). Ngoại lệ: phần `split=dev` của URFD và GMDCSA24 được dùng để huấn luyện bộ phân loại chuyển động trên điểm mốc (F40, QA#39); Le2i, Pexels, Mixkit và mọi video `split=test` không dùng để huấn luyện.
 
 ## 1. Quy tắc chung
 

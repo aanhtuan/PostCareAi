@@ -20,11 +20,12 @@ Theo quy tắc ở [README.md](README.md), **HS được ưu tiên** khi khác v
 | C14 | Lộ trình | 6 giai đoạn, không có thời lượng (§15.2) | 10 tuần, 5 giai đoạn (§7.3) | Roadmap theo HS. Công cụ eval làm sớm hơn (ADR-0008) |
 | C15 | Pháp lý | Cần đánh giá trước khi triển khai thực tế (ghi chú cuối) | Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP khi triển khai thực tế (§6.3) | Ghi vào PRD (giới hạn, privacy) |
 | C16 | Video gốc | Không phải đối tượng lưu trữ chính; ảnh minh chứng là tùy chọn (§10) | Chỉ lưu video gốc khi có mục đích và quyền sử dụng phù hợp (§3) | Không lưu ảnh/video trong vận hành; video test lưu ngoài git (QA#29) |
+| C18 | Huấn luyện model | Không train, chỉ dùng model huấn luyện sẵn (§4.2, §11) | Không train, không đổi trọng số (§5.5) | Hai nguồn thống nhất, nhưng người dùng quyết định (2026-12-17) thêm bộ phân loại nhẹ trên điểm mốc cho `ABNORMAL_MOVEMENT`; model pose/face vẫn pretrained (QA#39, ADR-0011, F40) |
 | C17 | Bàn giao ca và thống kê | Bàn giao ca / thống kê sự kiện là Cốt lõi (bảng tr.10) | Bàn giao ca là nhu cầu chính (§2.2); "dashboard thống kê theo ca" là hướng mở rộng (§9.2) | Bàn giao ca cơ bản: MVP (F24). Dashboard thống kê dài hạn: sau MVP (F34) |
 
 ## Các điểm hai nguồn thống nhất (không xung đột)
 
-- Không train model; dùng MediaPipe Pose + Face pretrained; MMPose/RTMPose, Py-Feat là phương án dự phòng.
+- Không train model; dùng MediaPipe Pose + Face pretrained; MMPose/RTMPose, Py-Feat là phương án dự phòng. Từ 2026-12-17 dự án thêm bộ phân loại trên điểm mốc theo yêu cầu người dùng (xem C18).
 - Không chẩn đoán, không nhận diện danh tính.
 - Vòng đời cảnh báo với 4 kết quả.
 - Timeline tiếng Việt.

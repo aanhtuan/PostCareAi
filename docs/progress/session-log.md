@@ -2,6 +2,16 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 – Claude Code (Opus) – Lập kế hoạch F40: bộ phân loại chuyển động học từ điểm mốc
+
+- **Đã làm:**
+  - Theo yêu cầu người dùng, cho phép huấn luyện một bộ phân loại nhẹ trên điểm mốc cho `ABNORMAL_MOVEMENT`; model pose/face vẫn pretrained.
+  - Ghi quyết định: QA#39, ADR-0011, conflicts.md C18; sửa AGENTS.md quy tắc 2, PRD §1 và §5.3, datasets.md, evaluation.md, tech-stack.md (scikit-learn dự kiến).
+  - Viết spec `docs/03-features/F40-landmark-movement-classifier.md` (Planned) kèm kế hoạch triển khai 11 bước; thêm F40 vào ROADMAP và README features.
+- **Đang dở:** chưa có code. Nhánh `feat/F40-landmark-classifier`.
+- **Bước tiếp theo:** người dùng duyệt kế hoạch, rồi làm bước 2 của spec: `cd server && uv add scikit-learn`, thêm contract import-linter cho `postcare.ml`, viết test trước `server/tests/ml/test_features.py`, `test_dataset.py`.
+- **Blocker:** không. Câu hỏi mở không chặn: nên xin ý kiến giảng viên vì HS §5.5 ghi "không train".
+
 ## 2026-11-21 – Claude Code (Opus) – Sửa face báo "Không thấy khuôn mặt" khi ngồi sát webcam
 
 - **Đã làm:**
