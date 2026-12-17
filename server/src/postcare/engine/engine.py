@@ -97,7 +97,13 @@ class Engine:
         )
         # Bước 6–9: sự kiện từ chuỗi trạng thái ổn định, vận động (F23), mặt (F26) + debounce (F15)
         events = self._rules.evaluate(
-            obs.ts_ms, assessment, body_state, self._state_machine.history, activity, face
+            obs.ts_ms,
+            assessment,
+            body_state,
+            self._state_machine.history,
+            activity,
+            face,
+            movement_score=obs.movement_score,
         )
         # Output đầu tiên luôn là "đổi" để worker gửi trạng thái ban đầu (giả định F10).
         changed = snapshot != self._last_snapshot

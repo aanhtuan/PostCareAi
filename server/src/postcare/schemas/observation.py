@@ -5,9 +5,9 @@ nên đổi model thì chỉ adapter đổi (HS §6.1). Đây cũng là định 
 """
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
 
 from postcare.schemas.enums import FaceStatus
 
@@ -90,3 +90,14 @@ class FrameObservation(BaseModel):
     face: FaceObservation | None = None
     """None: khung này không chạy face (do `face.run_every_n_frames`)."""
     source_ok: bool
+    movement_score: UnitFloat | None = None
+    """Xác suất chuyển động bất thường của bộ phân loại trên điểm mốc (F40), tính cho cửa sổ kết
+    thúc ở chính khung này. None: chế độ ML tắt hoặc chưa đủ cửa sổ. Không ghi vào JSONL khi None,
+    để fixture cũ giữ nguyên."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_score(self, handler: SerializerFunctionWrapHandler) -> Any:
+        data = handler(self)
+        if isinstance(data, dict) and data.get("movement_score") is None:
+            data.pop("movement_score", None)
+        return data

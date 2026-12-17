@@ -76,10 +76,15 @@ filterwarnings = [
 strict = true
 python_version = "3.12"
 mypy_path = "src"
-packages = ["postcare.schemas", "postcare.engine", "postcare.worker.launcher"]
+packages = ["postcare.schemas", "postcare.engine", "postcare.worker.launcher", "postcare.ml"]
 plugins = ["pydantic.mypy"]
 
 # PyYAML không kèm type stub; không thêm types-PyYAML (F10), safe_load trả Any và được validate bằng Pydantic.
 [[tool.mypy.overrides]]
 module = ["yaml"]
+ignore_missing_imports = true
+
+# scikit-learn và joblib không kèm type stub (F40); model đi qua Protocol `Classifier`.
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*", "joblib"]
 ignore_missing_imports = true

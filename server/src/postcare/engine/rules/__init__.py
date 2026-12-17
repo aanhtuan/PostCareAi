@@ -43,10 +43,13 @@ class RuleSet:
         history: Sequence[StateRecord],
         activity: ActivityReading,
         face: FaceReading,
+        movement_score: float | None = None,
     ) -> list[EngineEvent]:
         events: list[EngineEvent] = []
         drafts = self._body.evaluate(ts_ms, assessment, body_state, history)
-        drafts.extend(self._movement.evaluate(ts_ms, assessment, activity))
+        drafts.extend(
+            self._movement.evaluate(ts_ms, assessment, activity, movement_score=movement_score)
+        )
         drafts.extend(self._observation.evaluate(ts_ms, assessment, body_state))
         drafts.extend(self._face.evaluate(ts_ms, assessment, body_state, activity, face))
         for draft in drafts:

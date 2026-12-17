@@ -29,6 +29,17 @@ Chuyển động còn đang chờ khi luồng kết thúc (chưa đủ `hold_aft
 
 `occurred_at_ms` = mẫu đầu tiên trong chuyển động có tốc độ hông ≥ `hip_drop_speed_torso_per_s`,
 không có thì frame đầu có dấu hiệu nhanh. `detected_at_ms` = lúc chấm điểm.
+
+Nhánh bộ phân loại (F40 R6, R7; ADR-0011), bật bằng `abnormal_movement.ml.mode`:
+
+- `movement_score` của **chính khung** ≥ `ml.threshold` liên tục ≥ `ml.min_duration_s` → phát
+  `ABNORMAL_MOVEMENT` (HIGH), giải thích có `detector: "ml"`. Mỗi đoạn điểm cao liên tục phát tối
+  đa một lần; dùng chung debounce với C1–C5 (`RuleSet`).
+- Khung không có điểm (hoặc điểm dưới ngưỡng) cắt đoạn: không bao giờ dùng lại điểm cũ.
+- Đoạn chỉ được **bắt đầu** ở khung có quan sát tốt (`GOOD`, mục tiêu không đổi). Khi đã bắt đầu,
+  khung mất người vẫn tính nếu có điểm mới của chính khung đó: bộ phân loại học cả dấu hiệu "hạ
+  nhanh rồi mất người" (MediaPipe hay mất người nằm sàn) *(giả định F40)*.
+- `mode = ml`: luật C1–C5 vẫn chạy để giữ trạng thái nhưng không phát; `rule_or_ml`: cả hai.
 """
 
 import statistics
@@ -117,15 +128,73 @@ class MovementRules:
         # ABNORMAL_MOVEMENT (R7, R8)
         self._samples: deque[_Sample] = deque()
         self._motion: _Motion | None = None
+        # ABNORMAL_MOVEMENT từ bộ phân loại (F40)
+        self._ml = am.ml
+        self._ml_hold_ms = am.ml.min_duration_s * MS_PER_S
+        self._ml_start_ms: int | None = None
+        self._ml_peak = 0.0
+        self._ml_emitted = False
 
     def evaluate(
-        self, ts_ms: int, assessment: FrameAssessment, activity: ActivityReading
+        self,
+        ts_ms: int,
+        assessment: FrameAssessment,
+        activity: ActivityReading,
+        *,
+        movement_score: float | None = None,
     ) -> list[EventDraft]:
         self._visibility.record(ts_ms, assessment.target)
         drafts: list[EventDraft] = []
         drafts.extend(self._activity_events(ts_ms, assessment.quality, activity))
-        drafts.extend(self._abnormal_movement(ts_ms, assessment, activity))
+        rule_drafts = self._abnormal_movement(ts_ms, assessment, activity)
+        if self._ml.mode != "ml":
+            drafts.extend(rule_drafts)
+        if self._ml.mode != "off":
+            drafts.extend(self._ml_events(ts_ms, assessment, movement_score))
         return drafts
+
+    # ---- F40: bộ phân loại trên điểm mốc ----
+
+    def _ml_reset(self) -> None:
+        self._ml_start_ms = None
+        self._ml_peak = 0.0
+        self._ml_emitted = False
+
+    def _ml_events(
+        self, ts_ms: int, assessment: FrameAssessment, score: float | None
+    ) -> list[EventDraft]:
+        if score is None or score < self._ml.threshold:
+            self._ml_reset()
+            return []
+        if self._ml_start_ms is None or assessment.target_is_new:
+            # Chỉ bắt đầu đoạn ở khung quan sát tốt của người mục tiêu hiện tại
+            self._ml_reset()
+            if not assessment.observable or assessment.features is None:
+                return []
+            self._ml_start_ms = ts_ms
+        self._ml_peak = max(self._ml_peak, score)
+        held_ms = ts_ms - self._ml_start_ms
+        if self._ml_emitted or held_ms < self._ml_hold_ms:
+            return []
+        self._ml_emitted = True
+        explanation: Explanation = {
+            "rule_id": _rule_id(EventCode.ABNORMAL_MOVEMENT) + ".ml",
+            "detector": "ml",
+            "mode": self._ml.mode,
+            "movement_score": _r(self._ml_peak),
+            "threshold": self._ml.threshold,
+            "min_duration_s": self._ml.min_duration_s,
+            "held_ms": held_ms,
+        }
+        return [
+            self._draft(
+                EventCode.ABNORMAL_MOVEMENT,
+                self._ml_start_ms,
+                ts_ms,
+                assessment.quality,
+                explanation,
+            )
+        ]
 
     # ---- R5, R6 ----
 

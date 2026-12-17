@@ -242,6 +242,11 @@ abnormal_movement:
   final_low_position_ratio: 0.75    # hip_y ≥ 0.75 × chiều cao khung hình (hiệu chỉnh dev 18/11/2026, 0,8 → 0,75)
   hold_after_s: 1.0                 # hiệu chỉnh dev 18/11/2026 (2,0 → 1,0)
   min_conditions: 3
+  ml:                               # bộ phân loại trên điểm mốc (F40; ADR-0011)
+    mode: "off"                     # "off" | "ml" | "rule_or_ml"; để trong ngoặc kép (YAML hiểu off là false)
+    model_path: models/movement_clf.joblib
+    threshold: 0.5                  # xác suất; chọn lại bằng postcare ml cv-eval (F40 R8)
+    min_duration_s: 0.5             # điểm ≥ threshold liên tục bấy lâu mới phát
 face:
   enabled: true                    # tắt để đo FPS hoặc khi thu hẹp M3 (F25)
   min_head_box_px: 80              # A05

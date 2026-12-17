@@ -72,3 +72,42 @@ def dataset_command(
         f"Đã ghi {out}: {ds.meta['videos']} video, {ds.meta['windows']} cửa sổ, "
         f"{ds.meta['positives']} dương, {len(set(ds.groups.tolist()))} nhóm."
     )
+
+
+DEFAULT_MODEL = REPO_ROOT / "models" / "movement_clf.joblib"
+
+
+@ml_app.command("train")
+def train_command(
+    dataset: Annotated[Path, typer.Option(help="File .npz từ `postcare ml dataset`")] = (
+        DEFAULT_DATASET
+    ),
+    out: Annotated[Path, typer.Option(help="File model (.joblib; metadata .json cạnh bên)")] = (
+        DEFAULT_MODEL
+    ),
+    random_state: Annotated[int, typer.Option(help="Hạt giống cố định (tái lập)")] = 0,
+    n_splits: Annotated[int, typer.Option(help="Số fold GroupKFold")] = 5,
+) -> None:
+    """So sánh LR / RF / HistGradientBoosting bằng PR-AUC out-of-fold; lưu model tốt nhất (R5)."""
+    from postcare.ml.dataset import load_dataset
+    from postcare.ml.train import save_model, train
+
+    if not dataset.is_file():
+        _fail(f"Không thấy {dataset}. Chạy `make ml-dataset` trước.")
+    ds = load_dataset(dataset)
+    if ds.meta.get("split") != "dev":
+        _fail(f"{dataset} không phải dữ liệu tập dev (F40 R1).")
+    result = train(ds, random_state=random_state, n_splits=n_splits)
+    save_model(result, out)
+    cv = result.meta["cv"]["algorithms"]
+    typer.echo(
+        f"{ds.meta['windows']} cửa sổ ({ds.meta['positives']} dương), "
+        f"{result.meta['groups']} nhóm, {n_splits} fold:"
+    )
+    for name, s in cv.items():
+        mark = " ← chọn" if name == result.meta["algorithm"] else ""
+        typer.echo(f"  {name:24s} PR-AUC {s['pr_auc']:.4f}  ROC-AUC {s['roc_auc']:.4f}{mark}")
+    typer.echo(
+        f"Đã ghi {out} và {out.with_suffix('.json').name}; "
+        f"ngưỡng F1 cửa sổ {result.meta['window_threshold']:.3f}."
+    )

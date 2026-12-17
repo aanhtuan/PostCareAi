@@ -105,6 +105,17 @@ class ActivityConfig(_Block):
     increased_hold_s: NonNegFloat
 
 
+class AbnormalMovementMlConfig(_Block):
+    """Nguồn phát hiện bổ sung từ bộ phân loại trên điểm mốc (F40 R6, R7; ADR-0011)."""
+
+    mode: Literal["off", "ml", "rule_or_ml"]
+    """off: chỉ luật C1–C5; ml: chỉ model; rule_or_ml: một trong hai."""
+    model_path: Annotated[str, Field(min_length=1)]
+    """Đường dẫn model (tương đối từ thư mục gốc repo); worker/replay đọc, engine không dùng."""
+    threshold: UnitFloat
+    min_duration_s: NonNegFloat
+
+
 class AbnormalMovementConfig(_Block):
     window_s: PosFloat
     hip_drop_speed_torso_per_s: NonNegFloat
@@ -113,6 +124,7 @@ class AbnormalMovementConfig(_Block):
     final_low_position_ratio: UnitFloat
     hold_after_s: NonNegFloat
     min_conditions: PosInt
+    ml: AbnormalMovementMlConfig
 
 
 class FaceSignalConfig(_Block):

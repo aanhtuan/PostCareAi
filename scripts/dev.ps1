@@ -12,7 +12,7 @@ param(
     [ValidateSet('help', 'setup', 'dev', 'dev-api', 'dev-web', 'worker', 'workers', 'seed', 'simulate',
         'format', 'format-check', 'lint', 'typecheck', 'lint-imports', 'check-api-types', 'test',
         'test-vision', 'build-web', 'build', 'check', 'db-upgrade', 'db-seed', 'models',
-        'gen-api-types')]
+        'gen-api-types', 'ml-dataset', 'ml-train')]
     [string]$Task = 'help',
     [string]$Bed = 'A01',
     [string]$Scenario = 'bed-exit',
@@ -111,10 +111,12 @@ switch ($Task) {
         Invoke-Uv @('run', 'postcare', 'openapi', '--out', '../web/src/api/openapi.json')
         Invoke-Npm @('run', 'gen-api-types')
     }
+    'ml-dataset' { Invoke-Uv @('run', 'postcare', 'ml', 'dataset') }
+    'ml-train' { Invoke-Uv @('run', 'postcare', 'ml', 'train') }
     default {
         Write-Host 'Usage: scripts\dev.ps1 <task> [-Bed A01] [-Scenario bed-exit] [-Speed 1] [-Camera 1] [-Port 8000]'
         Write-Host 'Tasks: setup dev dev-api dev-web worker workers seed simulate format format-check lint typecheck'
         Write-Host '       lint-imports check-api-types test test-vision build-web build check'
-        Write-Host '       db-upgrade db-seed models gen-api-types  (same as make targets; see make help)'
+        Write-Host '       db-upgrade db-seed models gen-api-types ml-dataset ml-train  (same as make targets; see make help)'
     }
 }

@@ -2,6 +2,21 @@
 
 Entry mới nhất ở trên cùng. Mẫu và quy tắc: [update-progress.md](../ai/workflows/update-progress.md). Không xóa entry cũ.
 
+## 2026-12-17 (2) – Claude Code (Opus) – F40: code đặc trưng, dataset, train, nhánh ML trong engine (đang dở)
+
+- **Đã làm:**
+  - scikit-learn 1.10.0 (khóa ở tech-stack.md); contract import-linter `engine-no-ml-libs`, `ml-boundary`; mypy strict cho `postcare.ml`.
+  - `postcare/ml/features.py` (23 đặc trưng, thuần numpy), `ml/dataset.py`, `ml/train.py` (LR/RF/HGB, GroupKFold, PR-AUC, model + metadata có sha256); CLI `postcare ml dataset|train`; `make ml-dataset`, `make ml-train` (+ dev.ps1). Test `tests/ml/` xanh.
+  - `FrameObservation.movement_score` (không ghi khi None); khối `abnormal_movement.ml` trong `engine.default.yaml` + event-engine.md §6 (mặc định `"off"`); nhánh ML trong `engine/rules/movement.py`; test `tests/engine/test_movement_ml.py` xanh.
+  - Đã sinh observations dev cho 189 video: `runs/eval-dev-pose/` (không commit).
+- **Đang dở:** phần train và engine ML đã commit ở commit WIP cuối phiên; chưa chạy hết `make check` sau khi đổi engine.
+- **Bước tiếp theo:**
+  - `cd server && uv run pytest -q -m "not vision"` rồi `make check`.
+  - `make ml-dataset` → `make ml-train` (ghi bảng PR-AUC).
+  - Bước 8 của spec: `ml/scorer.py`, gắn vào pipeline worker/replay/eval với `--ml-mode`, test `test_scorer_deterministic`, `test_replay_observations_ml_matches_video_path`.
+  - Bước 9: `postcare ml cv-eval` (out-of-fold, so off/ml/rule_or_ml, đo FPS), báo cáo `docs/04-guides/movement-classifier-<ngày>.md`.
+- **Blocker:** không.
+
 ## 2026-12-17 – Claude Code (Opus) – Lập kế hoạch F40: bộ phân loại chuyển động học từ điểm mốc
 
 - **Đã làm:**

@@ -12,7 +12,7 @@ API_PORT ?= 8000
 
 .PHONY: help setup dev dev-api dev-web worker workers seed simulate
 .PHONY: format format-check lint typecheck lint-imports check-api-types test test-vision
-.PHONY: build-web build check db-upgrade db-seed models gen-api-types
+.PHONY: build-web build check db-upgrade db-seed models gen-api-types ml-dataset ml-train
 
 help:
 	@echo PostCare AI - make targets:
@@ -39,6 +39,8 @@ help:
 	@echo db-upgrade: apply Alembic migrations to DATABASE_URL - alembic upgrade head
 	@echo db-seed: add missing sample data - users, shifts, beds A01-A03, camera A01
 	@echo models: download MediaPipe pose models into models/ and verify sha256 - F11
+	@echo ml-dataset: build data/ml/movement-dev.npz from runs/eval-dev-pose observations - F40, dev only
+	@echo ml-train: train movement classifier - group CV - write models/movement_clf.joblib + .json - F40
 
 setup:
 	uv --directory server sync
@@ -116,3 +118,9 @@ models:
 gen-api-types:
 	uv --directory server run postcare openapi --out ../web/src/api/openapi.json
 	npm --prefix web run gen-api-types
+
+ml-dataset:
+	uv --directory server run postcare ml dataset
+
+ml-train:
+	uv --directory server run postcare ml train
