@@ -216,6 +216,17 @@ class EngineConfig(_Block):
             ]
             raise EngineConfigError(source, problems) from exc
 
+    def with_ml_mode(self, mode: str | None) -> Self:
+        """Bản sao với `abnormal_movement.ml.mode` = `mode` (tùy chọn `--ml-mode`, F40 R7).
+
+        None hoặc trùng giá trị hiện tại → trả chính nó. Giá trị lạ → `EngineConfigError`.
+        """
+        if mode is None or mode == self.abnormal_movement.ml.mode:
+            return self
+        data = self.model_dump(mode="python")
+        data["abnormal_movement"]["ml"]["mode"] = mode
+        return self.from_mapping(data, source="--ml-mode")
+
     def config_hash(self) -> str:
         """sha256 của cấu hình dạng JSON chuẩn (khóa sắp xếp, không khoảng trắng), bỏ `privacy`."""
         data = self.model_dump(mode="json", exclude=set(HASH_EXCLUDED_BLOCKS))

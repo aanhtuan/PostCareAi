@@ -33,6 +33,7 @@ app.add_typer(ml_app, name="ml")
 DEFAULT_MODELS_MANIFEST = REPO_ROOT / "config" / "models.yaml"
 DEFAULT_MODELS_DIR = REPO_ROOT / "models"
 DEFAULT_ENGINE_CONFIG = REPO_ROOT / "config" / "engine.default.yaml"
+ML_MODE_HELP = "Bộ phân loại chuyển động F40: off | ml | rule_or_ml (mặc định: engine.default.yaml)"
 
 
 @app.command()
@@ -178,6 +179,7 @@ def worker(
     loop: Annotated[
         bool, typer.Option("--loop", help="Nguồn file: hết video thì phát lại từ đầu (demo)")
     ] = False,
+    ml_mode: Annotated[str | None, typer.Option("--ml-mode", help=ML_MODE_HELP)] = None,
 ) -> None:
     """Worker realtime cho một camera (F06): camera → pose → engine → API nội bộ.
 
@@ -200,6 +202,7 @@ def worker(
         default_engine_factory,
         default_face_factory,
         default_renderer,
+        default_scorer_factory,
     )
 
     logging.basicConfig(
@@ -219,7 +222,11 @@ def worker(
     model_path = directory / entry.filename
     if not model_path.is_file():
         _fail(f"Không tìm thấy model pose {model_path}. Chạy `make models` trước.")
-    make_engine_ = default_engine_factory(engine_config)
+    from postcare.schemas.engine_config import EngineConfig as _EngineConfig
+
+    # F40: thiếu model khi bật chế độ ML → dừng ngay với hướng dẫn, không chạy âm thầm
+    _ml_scorer(_with_ml_mode(_EngineConfig.load(engine_config), ml_mode))
+    make_engine_ = default_engine_factory(engine_config, ml_mode)
 
     def adapter_factory(cfg: WorkerConfig) -> MediaPipePoseAdapter:
         from postcare.schemas.engine_config import EngineConfig
@@ -253,6 +260,7 @@ def worker(
         source_factory=source_factory,
         adapter_factory=adapter_factory,
         face_factory=default_face_factory(engine_config, directory),
+        scorer_factory=default_scorer_factory(engine_config, ml_mode),
         renderer=default_renderer(engine_config),
         options=options,
     )
@@ -515,6 +523,27 @@ def _default_models_dir() -> Path:
     return Path(env) if env else DEFAULT_MODELS_DIR
 
 
+def _with_ml_mode(config: Any, ml_mode: str | None) -> Any:
+    from postcare.schemas.engine_config import EngineConfigError
+
+    try:
+        return config.with_ml_mode(ml_mode)
+    except EngineConfigError as exc:
+        _fail(str(exc), 2)
+
+
+def _ml_scorer(config: Any) -> Any:
+    """Scorer F40 khi chế độ ML bật; thiếu model → báo lỗi rõ và dừng (không chạy âm thầm)."""
+    if config.abnormal_movement.ml.mode == "off":
+        return None
+    from postcare.ml.scorer import ModelLoadError, scorer_for
+
+    try:
+        return scorer_for(config)
+    except ModelLoadError as exc:
+        _fail(str(exc))
+
+
 @app.command()
 def replay(
     camera_config: Annotated[
@@ -572,6 +601,7 @@ def replay(
         bool,
         typer.Option("--save-expected", help="Ghi thêm <scenario>.expected.json (sự kiện engine)"),
     ] = False,
+    ml_mode: Annotated[str | None, typer.Option("--ml-mode", help=ML_MODE_HELP)] = None,
 ) -> None:
     """Chạy pipeline worker trên file video, hoặc chỉ engine trên observations.jsonl (F12).
 
@@ -612,9 +642,12 @@ def replay(
         config = camera.engine_config(engine_config)
     except CameraConfigError as exc:
         _fail(str(exc))
+    config = _with_ml_mode(config, ml_mode)
+    scorer = _ml_scorer(config)
     meta: dict[str, Any] = {
         "camera_config": str(camera_config),
         "engine_config": str(engine_config),
+        "ml_model_sha256": None if scorer is None else scorer.model_sha256,
     }
     try:
         if video is not None:
@@ -631,6 +664,7 @@ def replay(
                 max_fps,
                 meta,
                 display_mode or DisplayMode.BLUR,
+                scorer,
             )
         else:
             assert from_observations is not None
@@ -644,6 +678,7 @@ def replay(
                 save_observations,
                 save_expected,
                 meta,
+                scorer,
             )
     except OutputExistsError as exc:
         _fail(str(exc))
@@ -669,6 +704,7 @@ def _replay_video(
     max_fps: float,
     meta: dict[str, Any],
     display_mode: DisplayMode,
+    scorer: Any = None,
 ) -> Any:
     from postcare.replay.runner import replay_video, video_duration_s
     from postcare.vision.camera import FileSource, SourceOpenError
@@ -707,6 +743,7 @@ def _replay_video(
             meta=meta,
             face=face,
             display_mode=display_mode,
+            scorer=scorer,
         )
     except SourceOpenError as exc:
         _fail(f"Không mở được video: {exc}")
@@ -748,6 +785,7 @@ def _replay_observations(
     save_observations: Path | None,
     save_expected: bool,
     meta: dict[str, Any],
+    scorer: Any = None,
 ) -> Any:
     from postcare.replay.fixtures import (
         ObservationFileError,
@@ -768,7 +806,7 @@ def _replay_observations(
     summary = None
     if out is not None:
         summary = replay_observations(
-            observations, camera, config, out, overwrite=overwrite, meta=meta
+            observations, camera, config, out, overwrite=overwrite, meta=meta, scorer=scorer
         )
     if save_observations is not None:
         expected = write_fixture(
@@ -783,6 +821,29 @@ def _replay_observations(
         if expected is not None:
             typer.echo(f"Kỳ vọng {expected}: xem lại so với ground truth trước khi commit.")
     return summary
+
+
+def _eval_scorer_factory(engine_config: Path, ml_mode: str | None) -> Any:
+    """Mỗi video một scorer mới, dùng chung model đã nạp (theo `ml.model_path`).
+
+    Nạp trước model của cấu hình mặc định để thiếu model báo lỗi ngay, không thành lỗi từng video.
+    """
+    from postcare.schemas.engine_config import EngineConfig
+
+    loaded: dict[str, Any] = {}
+    base = _with_ml_mode(EngineConfig.load(engine_config), ml_mode)
+    if base.abnormal_movement.ml.mode != "off":
+        loaded[base.abnormal_movement.ml.model_path] = _ml_scorer(base)
+
+    def factory(row: Any, config: Any) -> Any:
+        if config.abnormal_movement.ml.mode == "off":
+            return None
+        key = config.abnormal_movement.ml.model_path
+        if key not in loaded:
+            loaded[key] = _ml_scorer(config)
+        return loaded[key].fresh()
+
+    return factory
 
 
 eval_app = typer.Typer(
@@ -881,6 +942,7 @@ def eval_command(
         list[str] | None, typer.Option(help="Chỉ chạy video này (lặp lại được)")
     ] = None,
     limit: Annotated[int | None, typer.Option(help="Chỉ chạy N video đầu (sau lọc)")] = None,
+    ml_mode: Annotated[str | None, typer.Option("--ml-mode", help=ML_MODE_HELP)] = None,
 ) -> None:
     """Chạy `postcare eval --split dev`: replay từng video, ghép với truth, ghi báo cáo (F16).
 
@@ -951,6 +1013,8 @@ def eval_command(
         max_fps=max_fps or None,
         model_info=model_info,
         on_progress=lambda i, n, row, status: typer.echo(f"[{i}/{n}] {row.video_id}: {status}"),
+        ml_mode=ml_mode,
+        scorer_factory=_eval_scorer_factory(engine_config, ml_mode),
     )
     videos, failures = score_runs(
         results, result.truth_by_video(), tol_before_s=tol_before_s, tol_after_s=tol_after_s

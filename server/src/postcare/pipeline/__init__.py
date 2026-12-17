@@ -15,7 +15,7 @@ from postcare.vision.camera import Frame
 from postcare.vision.inference.base import PoseAdapter
 from postcare.vision.inference.face_gate import FaceGate
 
-__all__ = ["FrameEngine", "process_frame"]
+__all__ = ["FrameEngine", "ObservationScorer", "process_frame"]
 
 
 class FrameEngine(Protocol):
@@ -31,6 +31,15 @@ class FrameEngine(Protocol):
         ...
 
 
+class ObservationScorer(Protocol):
+    """Gắn `movement_score` vào observation (F40: `postcare.ml.scorer.MovementScorer`).
+
+    Khai báo ở đây để pipeline không import scikit-learn khi chế độ ML tắt.
+    """
+
+    def annotate(self, obs: FrameObservation) -> FrameObservation: ...
+
+
 def process_frame(
     frame: Frame,
     adapter: PoseAdapter,
@@ -38,6 +47,7 @@ def process_frame(
     face: FaceGate | None = None,
     *,
     face_fallback: bool = False,
+    scorer: ObservationScorer | None = None,
 ) -> tuple[FrameObservation, EngineOutput]:
     """Chạy adapter pose trên một khung, nhánh face (nếu có), rồi đưa quan sát vào engine.
 
@@ -48,8 +58,13 @@ def process_frame(
     `face_fallback` (hồ sơ không gắn giường, F38): engine chưa có mục tiêu (cận cảnh webcam, hông
     ngoài khung) → nhánh face dùng người có vùng đầu lớn nhất. Theo dõi giường để `False`, để không
     đọc mặt người ngoài vùng giường.
+
+    `scorer` (F40): khi `abnormal_movement.ml.mode` bật, gắn điểm bộ phân loại vào observation
+    trước khi engine xử lý; `None` → observation không có `movement_score`.
     """
     obs = adapter.observe(frame, engine.context.camera_id)
+    if scorer is not None:
+        obs = scorer.annotate(obs)
     if face is not None:
         target = engine.peek_target(obs)
         if target is None and face_fallback:

@@ -28,7 +28,7 @@ import cv2
 import psutil
 
 from postcare.engine import Engine
-from postcare.pipeline import process_frame
+from postcare.pipeline import ObservationScorer, process_frame
 from postcare.replay.camera_config import CameraConfig
 from postcare.replay.writers import EventRecord, FrameRecord, JsonlWriter, write_json
 from postcare.schemas.engine_config import EngineConfig
@@ -215,6 +215,7 @@ def _base_run(
         "roi_polygon": [list(p) for p in camera.roi_polygon.points],
         "config_hash": config.config_hash(),
         "code_version": code_version(),
+        "ml_mode": config.abnormal_movement.ml.mode,
     }
     run.update(meta or {})
     return run
@@ -233,12 +234,13 @@ def replay_video(
     meta: dict[str, Any] | None = None,
     face: FaceGate | None = None,
     display_mode: DisplayMode = DEFAULT_DISPLAY_MODE,
+    scorer: ObservationScorer | None = None,
 ) -> ReplaySummary:
     """Đọc hết `source`, mỗi khung chạy `process_frame` (pipeline dùng chung với worker).
 
     `face`: cổng + adapter khuôn mặt (F25) khi `face.enabled`; `None` → không chạy face. Số lỗi
     nhánh face ghi vào `run.json` (`face_errors`). `display_mode` chỉ đổi `preview.mp4` (F28 R9),
-    không đổi observation/sự kiện (R8).
+    không đổi observation/sự kiện (R8). `scorer`: điểm bộ phân loại F40 khi chế độ ML bật.
     """
     prepare_out_dir(out_dir, overwrite=overwrite)
     run = _base_run("video", camera, config, meta)
@@ -261,7 +263,7 @@ def replay_video(
                     if source.ended:
                         break
                     continue
-                obs, output = process_frame(frame, adapter, engine, face)
+                obs, output = process_frame(frame, adapter, engine, face, scorer=scorer)
                 outputs.write(obs, output)
                 if writer is not None:
                     writer.write(frame, obs, output)
@@ -296,10 +298,12 @@ def replay_observations(
     *,
     overwrite: bool = False,
     meta: dict[str, Any] | None = None,
+    scorer: ObservationScorer | None = None,
 ) -> ReplaySummary:
     """Chạy lại chỉ engine trên observation đã có (không cần MediaPipe; R4, R5).
 
     `camera_id` của engine lấy từ observation đầu tiên (observation ghi từ lần chạy trước).
+    `scorer` (F40): tính lại `movement_score` cho từng khung, giống hệt đường chạy video.
     """
     observations = list(observations)
     prepare_out_dir(out_dir, overwrite=overwrite)
@@ -312,6 +316,8 @@ def replay_observations(
     meter = _Meter()
     try:
         for obs in observations:
+            if scorer is not None:
+                obs = scorer.annotate(obs)
             outputs.write(obs, engine.process(obs))
             meter.sample()
     finally:

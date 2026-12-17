@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from postcare.engine import Engine
-from postcare.pipeline import FrameEngine, process_frame
+from postcare.pipeline import FrameEngine, ObservationScorer, process_frame
 from postcare.schemas.context import EngineContext
 from postcare.schemas.engine_config import EngineConfig
 from postcare.schemas.enums import DisplayMode, ObservationProfile
@@ -100,10 +100,16 @@ EngineFactory = Callable[[WorkerConfig], FrameEngine]
 SourceFactory = Callable[[WorkerConfig], FrameSource]
 AdapterFactory = Callable[[WorkerConfig], PoseAdapter]
 FaceFactory = Callable[[WorkerConfig], FaceGate | None]
+ScorerFactory = Callable[[WorkerConfig], ObservationScorer | None]
 
 
-def default_engine_factory(engine_config_path: Path | str) -> EngineFactory:
-    """`Engine` thật: ngưỡng mặc định hợp nhất với `thresholds` của camera, ROI của camera."""
+def default_engine_factory(
+    engine_config_path: Path | str, ml_mode: str | None = None
+) -> EngineFactory:
+    """`Engine` thật: ngưỡng mặc định hợp nhất với `thresholds` của camera, ROI của camera.
+
+    `ml_mode` (F40, `--ml-mode`) ghi đè `abnormal_movement.ml.mode`.
+    """
 
     def _make(cfg: WorkerConfig) -> FrameEngine:
         # shortcut: no-ROI profiles use full-frame ROI until multi-person targeting.
@@ -112,7 +118,7 @@ def default_engine_factory(engine_config_path: Path | str) -> EngineFactory:
             if cfg.observation_profile == ObservationProfile.BED_MONITORING
             else None
         ) or [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
-        config = EngineConfig.load(engine_config_path, cfg.thresholds)
+        config = EngineConfig.load(engine_config_path, cfg.thresholds).with_ml_mode(ml_mode)
         context = EngineContext(camera_id=cfg.camera_id, roi_polygon=validate_roi_polygon(roi))
         return Engine(config, context)
 
@@ -141,6 +147,25 @@ def default_face_factory(engine_config_path: Path | str, models_dir: Path) -> Fa
         else:
             detector = open_face_adapter(models_dir / entry.filename, config)
         return FaceGate.from_config(config, detector)
+
+    return _make
+
+
+def default_scorer_factory(
+    engine_config_path: Path | str, ml_mode: str | None = None
+) -> ScorerFactory:
+    """Scorer F40 theo cấu hình đã hợp nhất của camera; `mode = off` → None.
+
+    Nhập muộn `postcare.ml` để worker không nạp scikit-learn khi chế độ ML tắt.
+    """
+
+    def _make(cfg: WorkerConfig) -> ObservationScorer | None:
+        config = EngineConfig.load(engine_config_path, cfg.thresholds).with_ml_mode(ml_mode)
+        if config.abnormal_movement.ml.mode == "off":
+            return None
+        from postcare.ml.scorer import scorer_for
+
+        return scorer_for(config)
 
     return _make
 
@@ -179,6 +204,7 @@ class Worker:
         source_factory: SourceFactory,
         adapter_factory: AdapterFactory,
         face_factory: FaceFactory | None = None,
+        scorer_factory: ScorerFactory | None = None,
         renderer: PrivacyRenderer | None = None,
         options: WorkerOptions | None = None,
         clock: Callable[[], float] = time.monotonic,
@@ -192,6 +218,7 @@ class Worker:
         self._source_factory = source_factory
         self._adapter_factory = adapter_factory
         self._face_factory = face_factory
+        self._scorer_factory = scorer_factory
         self.renderer = renderer or default_renderer()
         self._clock = clock
         self._wall = wall
@@ -203,6 +230,7 @@ class Worker:
         self.adapter: PoseAdapter | None = None
         self.engine: FrameEngine | None = None
         self.face: FaceGate | None = None
+        self.scorer: ObservationScorer | None = None
         """Cổng face (F25), tạo cùng engine; `None` khi tắt face hoặc tạo lỗi."""
         self._engine_key: tuple[Any, ...] | None = None
         self._engine_failed_key: tuple[Any, ...] | None = None
@@ -432,6 +460,7 @@ class Worker:
             # Face Landmarker VIDEO cần ts_ms tăng ngặt: engine/nguồn mới → cổng face mới.
             self.face.close()
             self.face = None
+        self.scorer = None
         self._engine_key = None
         self._state_sent = False
 
@@ -456,7 +485,17 @@ class Worker:
         self._engine_key = cfg.engine_key
         self._state_sent = False
         self.face = self._make_face(cfg)
+        self.scorer = self._make_scorer(cfg)
         return engine
+
+    def _make_scorer(self, cfg: WorkerConfig) -> ObservationScorer | None:
+        if self._scorer_factory is None:
+            return None
+        try:
+            return self._scorer_factory(cfg)
+        except Exception as exc:  # thiếu/hỏng model: báo rõ, engine vẫn chạy luật C1–C5
+            logger.error("Không nạp được bộ phân loại chuyển động (F40): %s", exc)
+            return None
 
     def _make_face(self, cfg: WorkerConfig) -> FaceGate | None:
         if self._face_factory is None:
@@ -492,6 +531,7 @@ class Worker:
                 engine,
                 self.face,
                 face_fallback=self._face_fallback(),
+                scorer=self.scorer,
             )
             self._persons = obs.persons
             self._handle_output(frame, output)

@@ -21,6 +21,7 @@ from postcare.eval.manifest import ManifestRow, TruthRow
 from postcare.eval.matching import Prediction, match_events
 from postcare.eval.metrics import coverage_seconds
 from postcare.eval.report import VideoResult
+from postcare.pipeline import ObservationScorer
 from postcare.replay.camera_config import CameraConfigError, load_camera_config
 from postcare.replay.fixtures import ObservationFileError, read_observations
 from postcare.replay.runner import (
@@ -38,6 +39,8 @@ from postcare.vision.inference.base import PoseAdapter
 AdapterFactory = Callable[[EngineConfig], PoseAdapter]
 SourceFactory = Callable[[Path, float | None], FrameSource]
 ProgressCallback = Callable[[int, int, ManifestRow, str], None]
+ScorerFactory = Callable[[ManifestRow, EngineConfig], ObservationScorer | None]
+"""F40: scorer cho một video (cấu hình đã áp `--ml-mode`); cv-eval trả model của fold chứa video."""
 
 DEFAULT_MAX_FPS = 15.0
 RESULT_FILES = ("events.jsonl", "frames.jsonl", "run.json")
@@ -134,12 +137,16 @@ def _run_one(
     reuse: bool,
     max_fps: float | None,
     model_info: dict[str, Any] | None,
+    ml_mode: str | None = None,
+    scorer_factory: ScorerFactory | None = None,
 ) -> VideoRun:
     cam_path = resolve_camera_config(row, cameras_dir, default_camera_config)
     camera = load_camera_config(cam_path)
-    config = camera.engine_config(engine_config)
+    config = camera.engine_config(engine_config).with_ml_mode(ml_mode)
     out_dir = runs_dir / row.video_id
-    expected: dict[str, Any] = {"config_hash": config.config_hash()}
+    scorer = scorer_factory(row, config) if scorer_factory is not None else None
+    ml_model = getattr(scorer, "model_sha256", None)
+    expected: dict[str, Any] = {"config_hash": config.config_hash(), "ml_model_sha256": ml_model}
     if from_observations is not None:
         expected.update(
             mode="observations",
@@ -153,6 +160,7 @@ def _run_one(
         "camera_config": str(cam_path),
         "engine_config": str(engine_config),
         "video_id": row.video_id,
+        "ml_model_sha256": ml_model,
     }
     if from_observations is not None:
         obs_path = from_observations / row.video_id / "observations.jsonl"
@@ -165,7 +173,9 @@ def _run_one(
             observations=str(obs_path),
             source_perf=_source_perf(obs_path.parent / "run.json"),
         )
-        replay_observations(observations, camera, config, out_dir, overwrite=True, meta=meta)
+        replay_observations(
+            observations, camera, config, out_dir, overwrite=True, meta=meta, scorer=scorer
+        )
         return load_run(row, out_dir)
     video = resolve_video_path(row, data_dir)
     if not video.is_file():
@@ -182,7 +192,7 @@ def _run_one(
         )
         replay_video(
             source_factory(video, max_fps), adapter, camera, config, out_dir,
-            overwrite=True, meta=meta,
+            overwrite=True, meta=meta, scorer=scorer,
         )  # fmt: skip
     finally:
         adapter.close()
@@ -246,6 +256,8 @@ def run_split(
     max_fps: float | None = DEFAULT_MAX_FPS,
     model_info: dict[str, Any] | None = None,
     on_progress: ProgressCallback | None = None,
+    ml_mode: str | None = None,
+    scorer_factory: ScorerFactory | None = None,
 ) -> list[VideoRun | VideoFailure]:
     """Chạy từng video; lỗi của một video ghi thành `VideoFailure`, không dừng cả lượt."""
     out: list[VideoRun | VideoFailure] = []
@@ -264,6 +276,8 @@ def run_split(
                 reuse=reuse,
                 max_fps=max_fps,
                 model_info=model_info,
+                ml_mode=ml_mode,
+                scorer_factory=scorer_factory,
             )
             status = "dùng lại" if isinstance(res, VideoRun) and res.reused else "xong"
         except (

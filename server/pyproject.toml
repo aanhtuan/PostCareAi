@@ -84,7 +84,7 @@ plugins = ["pydantic.mypy"]
 module = ["yaml"]
 ignore_missing_imports = true
 
-# scikit-learn và joblib không kèm type stub (F40); model đi qua Protocol `Classifier`.
+# scikit-learn, joblib, threadpoolctl không kèm type stub (F40); model đi qua Protocol `Classifier`.
 [[tool.mypy.overrides]]
-module = ["sklearn", "sklearn.*", "joblib"]
+module = ["sklearn", "sklearn.*", "joblib", "threadpoolctl"]
 ignore_missing_imports = true
